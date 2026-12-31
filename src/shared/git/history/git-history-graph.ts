@@ -190,6 +190,9 @@ export function appendGitHistoryViewModels(
   return viewModels
 }
 
+/**
+ * @ensures implies(viewModel.inputSwimlanes.length === 0 && viewModel.outputSwimlanes.length === 0, result === 'git-graph-ref')
+ */
 export function getGitHistoryItemColor(viewModel: GitHistoryItemViewModel): GitHistoryGraphColorId {
   return resolveNodeColor(
     viewModel.historyItem.id,

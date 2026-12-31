@@ -121,7 +121,11 @@ export function rankQuickOpenFilesWithTotalCount(
   return { results: finalizeResults(results), totalCount: matches.length }
 }
 
-/** True when every earlier term is a prefix of some new term, so new matches are a subset. */
+/**
+ * True when every earlier term is a prefix of some new term, so new matches are a subset.
+ * @ensures none: implies(previous.length === 0, result === true)
+ * @ensures more: implies(previous.length > 0 && next.length === 0, result === false)
+ */
 function narrowsQuickOpenQuery(
   previous: readonly QuickOpenQueryTerm[],
   next: readonly QuickOpenQueryTerm[]
@@ -224,6 +228,9 @@ export function matchComposedSearchText<T>(
     : match(composedText, query.composed)
 }
 
+/**
+ * @ensures (result === true) === text.includes(query)
+ */
 const includesOrNull = (text: string, query: string): true | null =>
   text.includes(query) ? true : null
 

@@ -5,6 +5,9 @@ import type {
   PaletteTokenAssignment
 } from './palette-document'
 
+/**
+ * @ensures implies(assignments.length === 0, result === false)
+ */
 export function assignmentsAreContainerOnly(
   document: PaletteDocument,
   assignments: readonly PaletteTokenAssignment[]

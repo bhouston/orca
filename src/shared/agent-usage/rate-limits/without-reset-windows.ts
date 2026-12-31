@@ -60,7 +60,10 @@ export function withoutResetWindows<T extends ResettableUsageLimits>(limits: T, 
   }
 }
 
-/** Every reset withoutResetWindows acts on, so a clock can wake when one passes. */
+/**
+ * Every reset withoutResetWindows acts on, so a clock can wake when one passes.
+ * @ensures result.length >= 4
+ */
 export function usageResetTimes(limits: ResettableUsageLimits): (number | null | undefined)[] {
   return [
     limits.session,

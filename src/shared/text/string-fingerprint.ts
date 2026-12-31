@@ -12,6 +12,9 @@ function mixCodeUnit(h: number, unit: number, prime: number): number {
   return Math.imul(h ^ unit, prime) >>> 0
 }
 
+/**
+ * @ensures result.length >= 18
+ */
 export function fingerprintString(value: string): string {
   let h1 = FNV_OFFSET_A
   let h2 = FNV_OFFSET_B

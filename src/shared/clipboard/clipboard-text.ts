@@ -119,6 +119,9 @@ function getClipboardTextWriteMaxBytes(
     : fallback
 }
 
+/**
+ * @ensures result === text
+ */
 export function assertClipboardTextWithinLimit(
   text: string,
   options?: ReadClipboardTextOptions
@@ -141,6 +144,9 @@ export async function assertClipboardTextWithinLimitWithYield(
   return text
 }
 
+/**
+ * @ensures result === text
+ */
 export function assertClipboardTextWriteWithinLimit(
   text: string,
   options?: WriteClipboardTextOptions
