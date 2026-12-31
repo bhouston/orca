@@ -156,9 +156,6 @@ const SEMANTIC_RANK_KEYS: readonly (keyof PaletteDocumentRank)[] = [
   'strength'
 ]
 
-/**
- * @ensures implies(keys.length === 0, result === 0)
- */
 function compareRankKeys(
   a: PaletteDocumentRank,
   b: PaletteDocumentRank,

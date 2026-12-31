@@ -32,6 +32,9 @@ export class AntigravityDisplayNameTracker {
   private generation = 0
   private readonly overrides = new Map<string, DisplayNameOverride>()
 
+  /**
+   * @ensures Object.is(result, this.generation)
+   */
   capture(): number {
     return this.generation
   }

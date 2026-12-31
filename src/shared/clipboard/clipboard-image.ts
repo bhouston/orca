@@ -53,6 +53,10 @@ export function assertClipboardImageDimensionsWithinLimit({
 const CLIPBOARD_IMAGE_FIT_ATTEMPTS = 6
 const CLIPBOARD_IMAGE_FIT_MARGIN = 0.9
 
+/**
+ * @requires Number.isFinite(height * scale) && Number.isFinite(width * scale)
+ * @ensures result.height >= 1 && result.width >= 1
+ */
 function scaleClipboardImageDimensions(
   { height, width }: ClipboardImageDimensions,
   scale: number

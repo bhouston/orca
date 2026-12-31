@@ -17,6 +17,7 @@ type StatusPorcelainRecord =
   | { type: 'unmerged'; line: string }
 
 export class StatusPorcelainParser {
+  private readonly sharedLinks: readonly string[]
   private carry = ''
   private count = 0
   private skippedByteCount = 0
@@ -30,7 +31,9 @@ export class StatusPorcelainParser {
   readonly branch: BranchMetadata = {}
 
   /** Untracked rows at or inside these verified shared links are skipped before they count toward the cap. */
-  constructor(private readonly sharedLinks: readonly string[] = []) {}
+  constructor(sharedLinks: readonly string[] = []) {
+    this.sharedLinks = sharedLinks
+  }
 
   /** UTF-8 bytes of skipped shared-link rows, line endings included; callers budget only the rows kept. */
   get skippedBytes(): number {
@@ -233,6 +236,11 @@ export class StatusPorcelainParser {
     }
   }
 
+  /**
+   * @requires this.entries.length < 4294967294 && this.statusRecords.length < 4294967294 && this.count < 9007199254740991
+   * @ensures this.count === old(this.count) + 1
+   * @ensures this.entries.length >= old(this.entries.length) + 1
+   */
   private push(entry: GitStatusEntry): void {
     this.count += 1
     this.entries.push(entry)

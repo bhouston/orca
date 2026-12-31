@@ -77,6 +77,9 @@ function findBoundarySubstringIndex(
   return -1
 }
 
+/**
+ * @ensures implies(atom.components.length === 0, result === null)
+ */
 function matchAtomComponentRun(atom: PaletteAtom, compact: string): [number, number] | null {
   const components = atom.components
   for (let start = 0; start < components.length; start += 1) {
