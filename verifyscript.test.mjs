@@ -4,6 +4,8 @@ import { clampUsedPercent, getUsageHealthTone } from './src/shared/agent-usage/d
 
 import { countLinesWithoutAllocation } from './src/renderer/src/components/editor/diff/sections/diff-line-stats.ts'
 
+import { parseUsageNumber } from './src/main/rate-limits/providers/usage-number.ts'
+
 const checks = [
   findCounterexample(
     (integer) => ({ value: [true, false, undefined][integer(0, 2)] }),
@@ -31,6 +33,14 @@ const checks = [
     ({ content }) => {
       const result = countLinesWithoutAllocation(content)
       return result >= 0 && result <= content.length
+    },
+    { numRuns: 5000 }
+  ),
+  findCounterexample(
+    (integer) => ({ value: [NaN, Infinity, -Infinity, null, undefined, '', '5', integer(-1000, 1000) / 10][integer(0, 7)] }),
+    ({ value }) => {
+      const result = parseUsageNumber(value)
+      return (typeof value === 'number' && Number.isFinite(value) ? result === value : true) && (typeof value === 'number' && !Number.isFinite(value) ? result === null : true) && (value === '' ? result === null : true)
     },
     { numRuns: 5000 }
   )

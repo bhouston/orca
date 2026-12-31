@@ -9,6 +9,7 @@
   "files": [
     "src/shared/source-control/diff/diff-whitespace.ts",
     "src/shared/agent-usage/display/usage-percentage-display.ts",
-    "src/renderer/src/components/editor/diff/sections/diff-line-stats.ts"
+    "src/renderer/src/components/editor/diff/sections/diff-line-stats.ts",
+    "src/main/rate-limits/providers/usage-number.ts"
   ]
 }
