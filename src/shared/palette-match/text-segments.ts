@@ -37,6 +37,11 @@ function isAlphanumeric(char: string): boolean {
 }
 
 // Whole code points, as query parsing classifies them; a lone surrogate never matches \p{L}.
+/**
+ * @numeric int
+ * @requires index >= 0 && index < text.length
+ * @ensures 1 <= result.length && result.length <= 2 && result[0] === text[index]
+ */
 function characterAt(text: string, index: number): string {
   return codePointWidthAt(text, index) === 2 ? text.slice(index, index + 2) : (text[index] ?? '')
 }

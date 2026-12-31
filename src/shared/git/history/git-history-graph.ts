@@ -212,6 +212,11 @@ export function getGitHistoryItemLaneIndex(viewModel: GitHistoryItemViewModel): 
   return inputIndex !== -1 ? inputIndex : viewModel.inputSwimlanes.length
 }
 
+/**
+ * @ensures base: implies(input.baseRef !== undefined, result.get(input.baseRef.id) === GIT_HISTORY_BASE_REF_COLOR)
+ * @ensures remote: implies(input.remoteRef !== undefined && (input.baseRef === undefined || input.baseRef.id !== input.remoteRef.id), result.get(input.remoteRef.id) === GIT_HISTORY_REMOTE_REF_COLOR)
+ * @ensures none: implies(input.currentRef === undefined && input.remoteRef === undefined && input.baseRef === undefined, result.size === 0)
+ */
 export function buildDefaultGitHistoryColorMap(input: {
   currentRef?: GitHistoryItemRef
   remoteRef?: GitHistoryItemRef
