@@ -12,7 +12,7 @@ const checks = [
     (integer) => ({ value: [NaN, Infinity, -Infinity, integer(-1000, 1000) / 10][integer(0, 3)] }),
     ({ value }) => {
       const result = clampUsedPercent(value)
-      return result >= 0 && result <= 100 && (value !== value ? result === 0 : true)
+      return result >= 0 && result <= 100 && (value !== value ? result === 0 : true) && (value === 0 ? result === 0 : true) && (value === 100 ? result === 100 : true)
     },
     { numRuns: 5000 }
   )
