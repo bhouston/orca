@@ -11,6 +11,11 @@ packages:
   - src/packages/xterm/addons/*
 
 minimumReleaseAge: 4320
+minimumReleaseAgeExclude:
+  - verifyscript
+  - '@verifyscript/*'
+  - '@clidoc/*'
+  - yargs-file-commands
 shamefullyHoist: true
 
 # Enables pnpm's global virtual store outside CI; under config/ because the repo root only admits
