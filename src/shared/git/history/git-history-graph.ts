@@ -22,14 +22,27 @@ export type GitHistoryItemViewModel = {
   kind: 'HEAD' | 'node' | 'incoming-changes' | 'outgoing-changes'
 }
 
+/**
+ * @numeric int
+ * @requires length > 0 && length <= 1000000 && Math.abs(index) <= 1000000
+ * @ensures 0 <= result && result < length
+ * @ensures (index - result) % length === 0
+ */
 function rotate(index: number, length: number): number {
   return ((index % length) + length) % length
 }
 
+/**
+ * @ensures result.id === node.id && result.color === node.color
+ */
 function cloneNode(node: GitHistoryGraphNode): GitHistoryGraphNode {
   return { id: node.id, color: node.color }
 }
 
+/**
+ * @ensures root: implies(!hasParents && inputSwimlanes.length > 0 && inputSwimlanes[0].id === id, result === inputSwimlanes[0].color)
+ * @ensures empty: implies(inputSwimlanes.length === 0 && outputSwimlanes.length === 0, result === 'git-graph-ref')
+ */
 function resolveNodeColor(
   id: string,
   hasParents: boolean,
@@ -40,13 +53,12 @@ function resolveNodeColor(
   const circleIndex = inputIndex !== -1 ? inputIndex : inputSwimlanes.length
   // A root ends its own lane, so its output slot may now belong to another history.
   if (!hasParents && inputIndex !== -1) {
-    return inputSwimlanes[inputIndex]!.color
+    return inputSwimlanes[inputIndex].color
   }
-  return (
-    outputSwimlanes[circleIndex]?.color ??
-    inputSwimlanes[circleIndex]?.color ??
-    GIT_HISTORY_REF_COLOR
-  )
+  if (circleIndex < outputSwimlanes.length) {
+    return outputSwimlanes[circleIndex].color
+  }
+  return inputIndex === -1 ? GIT_HISTORY_REF_COLOR : inputSwimlanes[inputIndex].color
 }
 
 export function getGitHistoryLabelColor(
@@ -187,6 +199,9 @@ export function getGitHistoryItemColor(viewModel: GitHistoryItemViewModel): GitH
   )
 }
 
+/**
+ * @ensures 0 <= result && result <= viewModel.inputSwimlanes.length
+ */
 export function getGitHistoryItemLaneIndex(viewModel: GitHistoryItemViewModel): number {
   const inputIndex = viewModel.inputSwimlanes.findIndex(
     (node) => node.id === viewModel.historyItem.id

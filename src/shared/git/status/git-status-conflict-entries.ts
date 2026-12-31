@@ -31,14 +31,18 @@ export async function parseUnmergedEntry(
 
 type UnmergedStageRecord = { path: string; mode: string; stage: number }
 
-/** Reads one `git ls-files -u -z` record: "<mode> <object> <stage>\t<path>", one per stage. */
+/**
+ * Reads one `git ls-files -u -z` record: "<mode> <object> <stage>\t<path>", one per stage.
+ * @ensures implies(!record.includes('\t'), result === null)
+ * @ensures implies(result !== null, result.stage === 1 || result.stage === 2 || result.stage === 3)
+ */
 export function parseUnmergedStageRecord(record: string): UnmergedStageRecord | null {
   const tab = record.indexOf('\t')
   if (tab === -1) {
     return null
   }
   const [mode, , stageField] = record.slice(0, tab).split(' ')
-  const stage = Number(stageField)
+  const stage = Number(stageField ?? '')
   if (!mode || !(stage === 1 || stage === 2 || stage === 3)) {
     return null
   }
@@ -48,8 +52,17 @@ export function parseUnmergedStageRecord(record: string): UnmergedStageRecord | 
 // Git's stagemask (bit n-1 set for stage n) to its porcelain v2 `u` key, as wt-status.c maps it.
 const UNMERGED_XY_BY_STAGE_MASK = ['', 'DD', 'AU', 'UD', 'UA', 'DU', 'AA', 'UU']
 
+/**
+ * @numeric int
+ * @requires stages.every((stage) => stage === 1 || stage === 2 || stage === 3)
+ * @ensures implies(stages.length === 0, result === '')
+ */
 export function unmergedXyFromStages(stages: readonly number[]): string {
   let stageMask = 0
+  /**
+   * @invariant 0 <= stageMask && stageMask <= 7
+   * @invariant implies(stageMask !== 0, stages.length > 0)
+   */
   for (const stage of stages) {
     stageMask |= 1 << (stage - 1)
   }
@@ -89,6 +102,11 @@ export async function unmergedEntryFromStages(
   }
 }
 
+/**
+ * @ensures unknown: implies(xy !== 'UU' && xy !== 'AA' && xy !== 'DD' && xy !== 'AU' && xy !== 'UA' && xy !== 'DU' && xy !== 'UD', result === null)
+ * @ensures both: (result === 'both_modified') === (xy === 'UU')
+ * @ensures known: implies(xy === 'UU' || xy === 'AA' || xy === 'DD' || xy === 'AU' || xy === 'UA' || xy === 'DU' || xy === 'UD', result !== null)
+ */
 function parseConflictKind(xy: string): GitConflictKind | null {
   switch (xy) {
     case 'UU':

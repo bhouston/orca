@@ -23,6 +23,9 @@ import { resolveBranchPageBaseRef, resolveCommit, resolveNamedRef } from './git-
 // Without a commit-graph file, --topo-order walks all history for any -n, so one read serves the next pages.
 const GIT_HISTORY_READ_AHEAD = 500
 
+/**
+ * @ensures 1 <= result && result <= 200 && Number.isInteger(result)
+ */
 function clampHistoryLimit(limit: number | undefined): number {
   if (!Number.isFinite(limit)) {
     return GIT_HISTORY_DEFAULT_LIMIT
@@ -326,6 +329,10 @@ export async function loadGitHistoryFromExecutor(
   }
 }
 
+/**
+ * @ensures result >= 0 && Number.isInteger(result)
+ * @ensures implies(skip === undefined, result === 0)
+ */
 function clampHistorySkip(skip: number | undefined): number {
   return Number.isFinite(skip) ? Math.max(0, Math.trunc(skip ?? 0)) : 0
 }

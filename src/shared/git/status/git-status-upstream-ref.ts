@@ -3,9 +3,17 @@ const LOCAL_BRANCH_REF_PREFIX = 'refs/heads/'
 const WORKTREE_REF_PREFIXES = ['refs/bisect/', 'refs/rewritten/', 'refs/worktree/']
 const FORBIDDEN_REF_CHARS = '~^:?*[\\'
 
+/**
+ * @ensures implies(ref === '', result === false)
+ */
 function hasForbiddenRefChar(ref: string): boolean {
-  for (const char of ref) {
-    const code = char.charCodeAt(0)
+  /**
+   * @invariant 0 <= index && index <= ref.length
+   * @decreases ref.length - index
+   */
+  for (let index = 0; index < ref.length; index++) {
+    const char = ref[index]
+    const code = ref.charCodeAt(index)
     if (code <= 0x20 || code === 0x7f || FORBIDDEN_REF_CHARS.includes(char)) {
       return true
     }
@@ -13,6 +21,11 @@ function hasForbiddenRefChar(ref: string): boolean {
   return false
 }
 
+/**
+ * @ensures prefix: implies(result, ref.startsWith('refs/'))
+ * @ensures end: implies(result, !ref.endsWith('/') && !ref.endsWith('.'))
+ * @ensures dots: implies(result, !ref.includes('..') && !ref.includes('@{'))
+ */
 export function isSafeGitRefName(ref: string): boolean {
   if (!ref.startsWith(REF_PREFIX) || ref.endsWith('/') || ref.endsWith('.')) {
     return false

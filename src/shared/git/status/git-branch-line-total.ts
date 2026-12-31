@@ -48,7 +48,9 @@ export async function settleGitBranchLineTotalWithinSoftDeadline(input: {
 }
 
 /** git diff <base> collapses committed/staged/unstaged changes without double-counting lines touched in multiple areas.
- * -M matches CHANGES numstat without -C’s wide-diff cost; trailing -- disambiguates OIDs from paths. */
+ * -M matches CHANGES numstat without -C’s wide-diff cost; trailing -- disambiguates OIDs from paths.
+ * @ensures result.length === 10 && result[8] === mergeBase && result[9] === '--'
+ */
 function buildGitBranchLineTotalDiffArgs(mergeBase: string): string[] {
   return [
     '-c',
@@ -64,12 +66,18 @@ function buildGitBranchLineTotalDiffArgs(mergeBase: string): string[] {
   ]
 }
 
-/** Pinned bases are untrusted RPC input; accept only object-name shapes so argv cannot acquire flags. */
+/**
+ * Pinned bases are untrusted RPC input; accept only object-name shapes so argv cannot acquire flags.
+ * @ensures implies(result, typeof value === 'string')
+ */
 function isGitBranchLineTotalMergeBase(value: unknown): value is string {
   return typeof value === 'string' && /^[0-9a-f]{7,64}$/.test(value)
 }
 
-/** Reads the request param without trusting its type; undefined disables the work entirely. */
+/**
+ * Reads the request param without trusting its type; undefined disables the work entirely.
+ * @ensures implies(typeof value !== 'string', result === undefined)
+ */
 export function readGitBranchLineTotalMergeBaseParam(value: unknown): string | undefined {
   return isGitBranchLineTotalMergeBase(value) ? value : undefined
 }

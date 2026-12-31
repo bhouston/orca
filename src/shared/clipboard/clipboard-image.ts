@@ -13,18 +13,27 @@ export type ClipboardImageDimensions = {
   width: number
 }
 
+/**
+ * @ensures length <= 25165824
+ */
 export function assertClipboardImageBase64LengthWithinLimit(length: number): void {
   if (!Number.isFinite(length) || length > CLIPBOARD_IMAGE_MAX_BASE64_CHARS) {
     throw new Error(CLIPBOARD_IMAGE_TOO_LARGE_ERROR)
   }
 }
 
+/**
+ * @ensures byteLength <= 18874368
+ */
 export function assertClipboardImageByteLengthWithinLimit(byteLength: number): void {
   if (!Number.isFinite(byteLength) || byteLength > CLIPBOARD_IMAGE_MAX_SOURCE_BYTES) {
     throw new Error(CLIPBOARD_IMAGE_TOO_LARGE_ERROR)
   }
 }
 
+/**
+ * @ensures width > 0 && height > 0 && width * height <= 33554432
+ */
 export function assertClipboardImageDimensionsWithinLimit({
   height,
   width
@@ -98,14 +107,22 @@ export type ClipboardImageThumbnail = ClipboardImageDimensions & {
   dataUrl: string
 }
 
-/** Fit the thumbnail budget; preserve already-small dimensions so callers skip resizing. */
+/**
+ * Fit the thumbnail budget; preserve already-small dimensions so callers skip resizing.
+ * @requires size.height >= 1 && size.height <= 4294967295 && size.width >= 1 && size.width <= 4294967295
+ * @ensures implies(size.height <= 320 && size.width <= 320, result.height === size.height && result.width === size.width)
+ */
 export function clipboardImageThumbnailSize(
   size: ClipboardImageDimensions
 ): ClipboardImageDimensions {
   return clipboardImageSizeWithinEdge(size, CLIPBOARD_IMAGE_THUMBNAIL_MAX_EDGE)
 }
 
-/** Preserve already-small dimensions so callers can skip resizing. */
+/**
+ * Preserve already-small dimensions so callers can skip resizing.
+ * @requires height >= 1 && height <= 4294967295 && width >= 1 && width <= 4294967295 && maxEdge >= 1 && maxEdge <= 4294967295
+ * @ensures small: implies(height <= maxEdge && width <= maxEdge, result.height === height && result.width === width)
+ */
 export function clipboardImageSizeWithinEdge(
   { height, width }: ClipboardImageDimensions,
   maxEdge: number
@@ -121,7 +138,11 @@ export function clipboardImageSizeWithinEdge(
   }
 }
 
-/** Clipboard formats are MIME types, so image presence needs no decode. */
+/**
+ * Clipboard formats are MIME types, so image presence needs no decode.
+ * @ensures implies(formats.length === 0, result === false)
+ * @ensures implies(formats.length > 0 && formats[0].startsWith('image/'), result === true)
+ */
 export function clipboardFormatsIncludeImage(formats: readonly string[]): boolean {
   return formats.some((format) => format.startsWith('image/'))
 }

@@ -13,7 +13,10 @@ const LOCKFILE =
 const GENERATED_BASENAME =
   /(?:\.(?:generated|designer)\.[^./\\]+|[._](?:pb|pb2|pb2_grpc)\.(?:[^./\\]+\.)*[^./\\]+|[._]gen\.[^./\\]+|_generated\.[^./\\]+|(?:^|[/\\])zz_generated\.(?:conversion|deepcopy|defaults|managed|managedlist|model_name|openapi|prerelease-lifecycle|register|resolvers|validations)\.go|\.(?:g|freezed)\.dart|\.min\.(?:js|css|mjs)|\.(?:js|css|mjs)\.map|\.snap)$/i
 
-/** Accepts POSIX and Windows separators — git reports `/`, callers may not. */
+/**
+ * Accepts POSIX and Windows separators — git reports `/`, callers may not.
+ * @ensures snapshot: implies(filePath.endsWith('.snap'), result === true)
+ */
 export function isGeneratedCodePath(filePath: string): boolean {
   return (
     GENERATED_BASENAME.test(filePath) ||

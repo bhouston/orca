@@ -26,6 +26,10 @@ type CachedUntrackedStats = {
 
 const untrackedStatsCache = new Map<string, CachedUntrackedStats>()
 
+/**
+ * @ensures implies(value === '-', result === undefined)
+ * @ensures implies(result !== undefined, Number.isFinite(result))
+ */
 function parseNumstatCount(value: string): number | undefined {
   // git reports binary files as '-' in the numstat columns.
   if (value === '-') {

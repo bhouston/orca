@@ -240,6 +240,11 @@ export class StatusPorcelainParser {
   }
 }
 
+/**
+ * @ensures implies(char === 'D', result === 'deleted')
+ * @ensures implies(result === 'renamed', char === 'R')
+ * @ensures implies(char !== 'A' && char !== 'D' && char !== 'R' && char !== 'C', result === 'modified')
+ */
 export function parseStatusChar(char: string): GitStatusEntry['status'] {
   switch (char) {
     case 'M':

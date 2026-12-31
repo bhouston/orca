@@ -58,11 +58,17 @@ async function measureClipboardTextByteLengthWithYield(
   return { byteLength, exceededLimit: false }
 }
 
+/**
+ * @requires maxBytes >= 0
+ * @ensures long: implies(text.length > maxBytes, result === true)
+ * @ensures empty: implies(text === '', result === false)
+ */
 export function isClipboardTextByteLengthOverLimit(text: string, maxBytes: number): boolean {
-  return (
-    text.length > maxBytes ||
-    measureUtf8ByteLength(text, { stopAfterBytes: maxBytes }).exceededLimit
-  )
+  if (text.length > maxBytes) {
+    return true
+  }
+  const measured = measureUtf8ByteLength(text, { stopAfterBytes: maxBytes })
+  return measured.exceededLimit
 }
 
 export async function isClipboardTextByteLengthOverLimitWithYield(
@@ -85,6 +91,11 @@ export async function isClipboardTextByteLengthOverLimitWithYield(
   ).exceededLimit
 }
 
+/**
+ * @requires fallback >= 0
+ * @ensures result >= 0
+ * @ensures implies(options === undefined, result === fallback)
+ */
 function getClipboardTextReadMaxBytes(
   options: ReadClipboardTextOptions | undefined,
   fallback = CLIPBOARD_TEXT_READ_MAX_BYTES
@@ -94,6 +105,11 @@ function getClipboardTextReadMaxBytes(
     : fallback
 }
 
+/**
+ * @requires fallback >= 0
+ * @ensures result >= 0
+ * @ensures implies(options === undefined, result === fallback)
+ */
 function getClipboardTextWriteMaxBytes(
   options: WriteClipboardTextOptions | undefined,
   fallback = CLIPBOARD_TEXT_WRITE_MAX_BYTES

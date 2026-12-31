@@ -11,12 +11,20 @@ export const GIT_HISTORY_COMMIT_FORMAT =
 // Why exact-match: no ref name may contain the \x1f an old Git echoes here.
 const UNEXPANDED_DECORATE_PLACEHOLDER = `%(decorate:prefix=,suffix=,separator=${GIT_HISTORY_DECORATION_SEPARATOR})`
 
+/**
+ * @ensures hash.startsWith(result) && result.length <= 7
+ * @ensures implies(hash.length >= 7, result.length === 7)
+ */
 export function shortGitHash(hash: string): string {
   return hash.slice(0, 7)
 }
 
+/**
+ * @ensures result !== ''
+ */
 function commitSubject(message: string): string {
-  const firstLine = message.split(/\r?\n/, 1)[0]?.trim()
+  const lines = message.split(/\r?\n/)
+  const firstLine = lines[0].trim()
   return firstLine || '(no commit message)'
 }
 
@@ -175,6 +183,11 @@ export function parseGitHistoryLog(stdout: string): GitHistoryItem[] {
   return items
 }
 
+/**
+ * @ensures result.revision === revision
+ * @ensures head: implies(fullName !== null && fullName.startsWith('refs/heads/'), result.category === 'branches' && 'refs/heads/' + result.name === fullName)
+ * @ensures tag: implies(fullName !== null && fullName.startsWith('refs/tags/'), result.category === 'tags')
+ */
 export function gitHistoryRefFromFullName(
   fullName: string | null,
   fallbackName: string,

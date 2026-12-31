@@ -4,6 +4,10 @@ export const DEFAULT_GIT_STATUS_LIMIT = 5_000
 // Older hosts omit statusLimit and may append index rows beyond their default.
 export const LEGACY_GIT_STATUS_LIMIT = 1_000
 
+/**
+ * @ensures whole: Number.isInteger(result) && result >= 0
+ * @ensures given: implies(typeof value === 'number' && Number.isInteger(value) && value >= 0, result === value)
+ */
 export function resolveGitStatusLimit(value: unknown): number {
   return typeof value === 'number' && Number.isInteger(value) && value >= 0
     ? value

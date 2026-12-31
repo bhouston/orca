@@ -104,6 +104,9 @@ export function buildFolderStatusMap(
   return result
 }
 
+/**
+ * @ensures result === (status !== 'deleted')
+ */
 function shouldPropagateStatus(status: GitFileStatus): boolean {
   return status !== 'deleted'
 }
@@ -118,6 +121,9 @@ const foldedKeysByMap = new WeakMap<
   Map<string, string | typeof AMBIGUOUS_CASE_FOLD>
 >()
 
+/**
+ * @ensures different: result !== relativePath
+ */
 function composedVariant(relativePath: string): string | null {
   if (!MAY_CHANGE_UNDER_NFC.test(relativePath)) {
     return null
@@ -126,6 +132,9 @@ function composedVariant(relativePath: string): string | null {
   return composed === relativePath ? null : composed
 }
 
+/**
+ * @ensures implies(relativePath === '', result === '')
+ */
 function foldPathCase(relativePath: string): string {
   const normalized = MAY_CHANGE_UNDER_NFC.test(relativePath)
     ? relativePath.normalize('NFC')
@@ -242,6 +251,9 @@ export function countPathSpellings(
     counts.get(path) ?? counts.get(listedPathSpelling(path, isCounted, foldsUnicodeSpellings)) ?? 0
 }
 
+/**
+ * @ensures itself: implies(paths.has(relativePath), result === true)
+ */
 function hasPathOrComposed(paths: ReadonlySet<string>, relativePath: string): boolean {
   if (paths.has(relativePath)) {
     return true
@@ -250,6 +262,10 @@ function hasPathOrComposed(paths: ReadonlySet<string>, relativePath: string): bo
   return composed !== null && paths.has(composed)
 }
 
+/**
+ * @ensures none: implies(ignored.size === 0, result === false)
+ * @ensures itself: implies(ignored.has(relativePath), result === true)
+ */
 export function isPathIgnored(ignored: Set<string>, relativePath: string): boolean {
   if (ignored.size === 0) {
     return false
@@ -258,7 +274,11 @@ export function isPathIgnored(ignored: Set<string>, relativePath: string): boole
     return true
   }
   let candidate = relativePath
-  for (;;) {
+  /**
+   * @invariant candidate.length <= relativePath.length
+   * @decreases candidate.length
+   */
+  while (true) {
     const idx = candidate.lastIndexOf('/')
     if (idx <= 0) {
       return false
@@ -270,6 +290,11 @@ export function isPathIgnored(ignored: Set<string>, relativePath: string): boole
   }
 }
 
+/**
+ * @ensures changed: implies(nodeStatus !== null, result === false)
+ * @ensures itself: implies(nodeStatus === null && ignored.has(relativePath), result === true)
+ * @ensures none: implies(ignored.size === 0, result === false)
+ */
 export function shouldShowIgnoredDecoration(
   nodeStatus: GitFileStatus | null,
   ignored: Set<string>,

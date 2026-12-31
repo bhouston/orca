@@ -11,7 +11,13 @@ export type ReadClipboardPasteContentOptions = ReadClipboardTextOptions & {
 
 export type ClipboardPasteImageProbe = 'always' | 'without-text' | 'files-without-text'
 
-/** Copied-file pastes skip the image check, except a text-less macOS copy that may be a screenshot tool's picture; the renderer checks files beside real prompt text itself. */
+/**
+ * Copied-file pastes skip the image check, except a text-less macOS copy that may be a screenshot tool's picture; the renderer checks files beside real prompt text itself.
+ * @ensures never: implies(probe === undefined, result === false)
+ * @ensures always: implies(probe === 'always' && filePaths.length === 0, result === true)
+ * @ensures text: implies(text !== '' && probe !== 'always', result === false)
+ * @ensures files: implies(filePaths.length > 0 && text !== '', result === false)
+ */
 export function shouldProbeClipboardPasteImage(
   probe: ClipboardPasteImageProbe | undefined,
   text: string,
