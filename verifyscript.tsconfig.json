@@ -4,7 +4,7 @@
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "lib": ["ES2024", "DOM", "DOM.Iterable"],
-    "types": ["node"],
+    "types": ["node", "electron"],
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true,
@@ -13,6 +13,9 @@
   "include": [
     "src/shared/agent-usage/**/*.ts",
     "src/shared/automations/scheduling/**/*.ts",
+    "src/shared/clipboard/**/*.ts",
+    "src/shared/git/history/**/*.ts",
+    "src/shared/git/status/**/*.ts",
     "src/shared/palette-match/**/*.ts",
     "src/shared/quick-open/**/*.ts",
     "src/shared/source-control/diff/**/*.ts",
