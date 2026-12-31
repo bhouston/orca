@@ -13,6 +13,8 @@ export function normalizeUsagePercentageDisplay(value: unknown): UsagePercentage
  * @ensures usedPercent !== usedPercent ? result === 0 : true
  * @ensures usedPercent === 0 ? result === 0 : true
  * @ensures usedPercent === 100 ? result === 100 : true
+ * @ensures usedPercent === 80 ? result === 80 : true
+ * @ensures usedPercent === 90 ? result === 90 : true
  * @ensures usedPercent >= 0 && usedPercent <= 100 ? result >= usedPercent - 0.5 && result <= usedPercent + 0.5 : true
  */
 export function clampUsedPercent(usedPercent: number): number {
@@ -29,7 +31,12 @@ export const USAGE_URGENT_PERCENT = 90
 
 export type UsageHealthTone = 'healthy' | 'warning' | 'urgent'
 
-/** Tone always follows consumption, whichever percentage the user chose to display. */
+/**
+ * Tone always follows consumption, whichever percentage the user chose to display.
+ * @ensures usedPercent === 0 ? result === 'healthy' : true
+ * @ensures usedPercent === 80 ? result === 'warning' : true
+ * @ensures usedPercent === 90 ? result === 'urgent' : true
+ */
 export function getUsageHealthTone(usedPercent: number): UsageHealthTone {
   const used = clampUsedPercent(usedPercent)
   if (used >= USAGE_URGENT_PERCENT) {

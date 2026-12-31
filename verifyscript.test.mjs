@@ -1,6 +1,6 @@
 import { findCounterexample } from '@verifyscript/core'
 import { shouldIgnoreTrimWhitespace } from './src/shared/source-control/diff/diff-whitespace.ts'
-import { clampUsedPercent } from './src/shared/agent-usage/display/usage-percentage-display.ts'
+import { clampUsedPercent, getUsageHealthTone } from './src/shared/agent-usage/display/usage-percentage-display.ts'
 
 const checks = [
   findCounterexample(
@@ -9,10 +9,18 @@ const checks = [
     { numRuns: 5000 }
   ),
   findCounterexample(
-    (integer) => ({ value: [NaN, Infinity, -Infinity, integer(-1000, 1000) / 10][integer(0, 3)] }),
+    (integer) => ({ value: [NaN, Infinity, -Infinity, 0, 80, 90, 100, integer(-1000, 1000) / 10][integer(0, 7)] }),
     ({ value }) => {
       const result = clampUsedPercent(value)
-      return result >= 0 && result <= 100 && (value !== value ? result === 0 : true) && (value === 0 ? result === 0 : true) && (value === 100 ? result === 100 : true) && (value >= 0 && value <= 100 ? result >= value - 0.5 && result <= value + 0.5 : true)
+      return result >= 0 && result <= 100 && (value !== value ? result === 0 : true) && (value === 0 ? result === 0 : true) && (value === 100 ? result === 100 : true) && (value === 80 ? result === 80 : true) && (value === 90 ? result === 90 : true) && (value >= 0 && value <= 100 ? result >= value - 0.5 && result <= value + 0.5 : true)
+    },
+    { numRuns: 5000 }
+  ),
+  findCounterexample(
+    (integer) => ({ value: [0, 80, 90, integer(-1000, 1000) / 10][integer(0, 3)] }),
+    ({ value }) => {
+      const result = getUsageHealthTone(value)
+      return (value === 0 ? result === 'healthy' : true) && (value === 80 ? result === 'warning' : true) && (value === 90 ? result === 'urgent' : true)
     },
     { numRuns: 5000 }
   )
