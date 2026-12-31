@@ -2,6 +2,8 @@ import { findCounterexample } from '@verifyscript/core'
 import { shouldIgnoreTrimWhitespace } from './src/shared/source-control/diff/diff-whitespace.ts'
 import { clampUsedPercent, getUsageHealthTone } from './src/shared/agent-usage/display/usage-percentage-display.ts'
 
+import { countLinesWithoutAllocation } from './src/renderer/src/components/editor/diff/sections/diff-line-stats.ts'
+
 const checks = [
   findCounterexample(
     (integer) => ({ value: [true, false, undefined][integer(0, 2)] }),
@@ -21,6 +23,14 @@ const checks = [
     ({ value }) => {
       const result = getUsageHealthTone(value)
       return (value === 0 ? result === 'healthy' : true) && (value === 80 ? result === 'warning' : true) && (value === 90 ? result === 'urgent' : true) && (value >= 0 && value < 79.5 ? result === 'healthy' : true) && (value >= 80.5 && value < 89.5 ? result === 'warning' : true) && (value >= 90.5 && value <= 100 ? result === 'urgent' : true)
+    },
+    { numRuns: 5000 }
+  ),
+  findCounterexample(
+    (integer) => ({ content: Array.from({ length: integer(0, 40) }, () => ['a', '\n', '\r'][integer(0, 2)]).join('') }),
+    ({ content }) => {
+      const result = countLinesWithoutAllocation(content)
+      return result >= 0 && result <= content.length
     },
     { numRuns: 5000 }
   )
