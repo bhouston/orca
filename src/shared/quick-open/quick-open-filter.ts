@@ -33,6 +33,10 @@ const HIDDEN_PATH_BLOCKLIST: readonly string[] = ['.local/share']
 const NODE_MODULES = 'node_modules'
 const PYCACHE = '__pycache__'
 
+/**
+ * @ensures itself: implies(path === blockedPath, result === true)
+ * @ensures absent: implies(!path.includes(blockedPath), result === false)
+ */
 function containsBlockedRelPath(path: string, blockedPath: string): boolean {
   return (
     path === blockedPath ||
@@ -96,7 +100,10 @@ export function buildExcludePathPrefixes(rootPath: string, excludePaths?: unknow
   return out
 }
 
-/** Match segment boundaries so excluding packages/app does not hide packages/app2. */
+/**
+ * Match segment boundaries so excluding packages/app does not hide packages/app2.
+ * @ensures none: implies(excludePathPrefixes.length === 0, result === false)
+ */
 export function shouldExcludeQuickOpenRelPath(
   relPath: string,
   excludePathPrefixes: readonly string[]
@@ -105,7 +112,7 @@ export function shouldExcludeQuickOpenRelPath(
     if (relPath === prefix) {
       return true
     }
-    if (relPath[prefix.length] === '/' && relPath.startsWith(prefix)) {
+    if (relPath.charAt(prefix.length) === '/' && relPath.startsWith(prefix)) {
       return true
     }
   }
@@ -115,8 +122,17 @@ export function shouldExcludeQuickOpenRelPath(
 // Escape literal directory names so feature[1] cannot accidentally exclude feature1.
 const GLOB_META = new Set<string>(['*', '?', '[', ']', '{', '}', '\\'])
 
+/**
+ * @ensures implies(segment === '', result === '')
+ * @ensures result.length >= segment.length
+ */
 function escapeGlob(segment: string): string {
   let out = ''
+  /**
+   * @invariant 0 <= i && i <= segment.length
+   * @invariant i <= out.length && implies(i === 0, out === '')
+   * @decreases segment.length - i
+   */
   for (let i = 0; i < segment.length; i++) {
     const ch = segment[i]
     out += GLOB_META.has(ch) ? `\\${ch}` : ch
@@ -129,6 +145,9 @@ export function escapeGlobPath(relPath: string): string {
   return relPath.split('/').map(escapeGlob).join('/')
 }
 
+/**
+ * @ensures result === (relPath === '..' || relPath.startsWith('../'))
+ */
 function isParentRelativePath(relPath: string): boolean {
   // Why: `..name` is a valid child path; only `..` and `../...` escape.
   return relPath === '..' || relPath.startsWith('../')

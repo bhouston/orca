@@ -55,6 +55,10 @@ export function getPreparedQuickOpenFiles(
   return prepared
 }
 
+/**
+ * @requires maxBytes >= 0
+ * @ensures implies(query === '', result === false)
+ */
 export function isQuickOpenQueryTooLarge(
   query: string,
   maxBytes = QUICK_OPEN_QUERY_MAX_BYTES
@@ -62,6 +66,10 @@ export function isQuickOpenQueryTooLarge(
   return isClipboardTextByteLengthOverLimit(query, maxBytes)
 }
 
+/**
+ * @ensures implies(query.length > 256, result === true)
+ * @ensures implies(query === '', result === false)
+ */
 export function isQuickOpenRemoteQueryTooLarge(query: string): boolean {
   return query.length > QUICK_OPEN_REMOTE_QUERY_MAX_CODE_UNITS || isQuickOpenQueryTooLarge(query)
 }

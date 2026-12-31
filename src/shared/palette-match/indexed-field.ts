@@ -66,6 +66,9 @@ const IDENTIFIER_PREFIX_KINDS: ReadonlySet<PaletteIdentifierKind> = new Set<Pale
   'key'
 ])
 
+/**
+ * @ensures result === (kind === 'port' || kind === 'sha' || kind === 'key')
+ */
 export function identifierKindAllowsPrefix(kind: PaletteIdentifierKind): boolean {
   return IDENTIFIER_PREFIX_KINDS.has(kind)
 }

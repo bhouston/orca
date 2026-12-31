@@ -18,6 +18,9 @@ type PaletteEntityRankInput = {
   identity: string
 }
 
+/**
+ * @ensures result.nowMs === nowMs && nowMs > 0
+ */
 export function createPaletteSearchContext(nowMs: number): PaletteSearchContext {
   if (!Number.isFinite(nowMs) || nowMs <= 0) {
     throw new Error('Palette search context requires a finite positive nowMs')
@@ -45,11 +48,18 @@ export function preparePaletteActivity(
   return { ageBucket, timestamp }
 }
 
-/** Latest usable activity signal before evaluation-time future clamping. */
+/**
+ * Latest usable activity signal before evaluation-time future clamping.
+ * @ensures none: implies(values.length === 0, result === null)
+ * @ensures positive: implies(result !== null, result > 0 && Number.isFinite(result))
+ */
 export function maxValidPaletteActivityTimestamp(
   values: readonly (number | null | undefined)[]
 ): number | null {
   let maximum: number | null = null
+  /**
+   * @invariant maximum === null || (values.length > 0 && maximum > 0 && Number.isFinite(maximum))
+   */
   for (const value of values) {
     if (
       typeof value === 'number' &&
@@ -63,6 +73,10 @@ export function maxValidPaletteActivityTimestamp(
   return maximum
 }
 
+/**
+ * @ensures (result === 0) === (a === b)
+ * @ensures (result === -1) === (a < b)
+ */
 function compareCodeUnits(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0
 }

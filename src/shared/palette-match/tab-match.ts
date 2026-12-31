@@ -18,6 +18,9 @@ import { comparePaletteEntityRanks, type PaletteActivityRank } from './palette-r
 
 const NO_RANGES: readonly MatchRange[] = []
 
+/**
+ * @ensures result === (field.id !== 'worktree' && field.id !== 'repo')
+ */
 export function isOmniboxPaletteTabFieldAllowed(field: Pick<PaletteIndexedField, 'id'>): boolean {
   return field.id !== PALETTE_TAB_WORKTREE_FIELD_ID && field.id !== PALETTE_TAB_REPO_FIELD_ID
 }

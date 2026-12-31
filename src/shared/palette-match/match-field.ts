@@ -43,15 +43,23 @@ function allowedQualities(
   return qualities
 }
 
-/** `#123` must not reach a GitLab MR, and `!123` must not reach a GitHub PR. */
+/**
+ * `#123` must not reach a GitLab MR, and `!123` must not reach a GitHub PR.
+ * @ensures plain: implies(!token.text.startsWith('#') && !token.text.startsWith('!'), result === true)
+ */
 function passesSigilGate(field: PaletteIndexedField, token: PaletteQueryToken): boolean {
-  const leading = token.text[0]
+  const leading = token.text.charAt(0)
   if (!SIGILS.has(leading)) {
     return true
   }
   return field.identifier ? field.identifier.sigil === leading : true
 }
 
+/**
+ * @requires fromIndex >= 0 && field.words.every((word) => Number.isSafeInteger(word.start) && word.start >= 0)
+ * @ensures zero: implies(fromIndex === 0, result === 0)
+ * @ensures after: result === -1 || result >= fromIndex
+ */
 function findBoundarySubstringIndex(
   field: PaletteIndexedField,
   text: string,

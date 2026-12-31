@@ -178,6 +178,9 @@ export function comparePaletteDocumentRank(a: PaletteDocumentRank, b: PaletteDoc
   return compareRankKeys(a, b, RANK_KEYS)
 }
 
+/**
+ * @ensures result.destination === 0 && result.placement === 0 && result.strength === 0
+ */
 export function createRecognizedPaletteRank(): PaletteDocumentRank {
   return {
     destination: 0,
@@ -191,6 +194,9 @@ export function createRecognizedPaletteRank(): PaletteDocumentRank {
   }
 }
 
+/**
+ * @ensures result.destination === 3 && result.placement === 0 && result.strength === 0
+ */
 export function createPaletteFallbackRank(): PaletteDocumentRank {
   return {
     destination: 3,

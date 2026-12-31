@@ -12,14 +12,23 @@ const PALETTE_MATCH_QUALITIES = [
 
 export type PaletteMatchQuality = (typeof PALETTE_MATCH_QUALITIES)[number]
 
+/**
+ * @ensures result === (quality === 'typo')
+ */
 function isFuzzyPaletteMatchQuality(quality: PaletteMatchQuality): boolean {
   return quality === 'typo'
 }
 
+/**
+ * @ensures result === (quality === 'field-exact' || quality === 'word-exact')
+ */
 function isExactPaletteMatchQuality(quality: PaletteMatchQuality): boolean {
   return quality === 'field-exact' || quality === 'word-exact'
 }
 
+/**
+ * @ensures result === (quality === 'field-prefix' || quality === 'word-prefix' || quality === 'boundary-substring')
+ */
 function isPrefixOrBoundaryPaletteMatchQuality(quality: PaletteMatchQuality): boolean {
   return quality === 'field-prefix' || quality === 'word-prefix' || quality === 'boundary-substring'
 }
@@ -44,13 +53,21 @@ export function paletteResultQualityClassRank(value: PaletteResultQualityClass):
   return CLASS_RANK.get(value) ?? PALETTE_RESULT_QUALITY_CLASSES.length
 }
 
-/** Maps the worst token quality plus evidence usage onto the shared class. */
+/**
+ * Maps the worst token quality plus evidence usage onto the shared class.
+ * @ensures typo: implies(args.worstQuality === 'typo', result === 'fuzzy-evidence')
+ * @ensures never: result !== 'exact-intent'
+ * @ensures exact: implies(args.worstQuality === 'field-exact' && !args.usesSupportingEvidence && !args.isContainerOnly, result === 'exact-visible')
+ * @ensures evidence: implies(args.usesSupportingEvidence, result === 'fuzzy-evidence' || result === 'exact-evidence' || result === 'partial-evidence')
+ */
 export function resolvePaletteResultQualityClass(args: {
   worstQuality: PaletteMatchQuality
   usesSupportingEvidence: boolean
   isContainerOnly?: boolean
 }): PaletteResultQualityClass {
-  const { worstQuality, usesSupportingEvidence, isContainerOnly } = args
+  const worstQuality = args.worstQuality
+  const usesSupportingEvidence = args.usesSupportingEvidence
+  const isContainerOnly = args.isContainerOnly
   if (isFuzzyPaletteMatchQuality(worstQuality)) {
     return 'fuzzy-evidence'
   }

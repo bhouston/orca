@@ -27,14 +27,27 @@ export type PaletteTabDocumentInput = {
   typeAliases?: readonly string[]
 }
 
+/**
+ * @numeric int
+ * @requires index >= 0
+ * @ensures result.startsWith('secondary:')
+ */
 function paletteTabSecondaryFieldId(index: number): string {
   return `${PALETTE_TAB_SECONDARY_FIELD_PREFIX}${index}`
 }
 
+/**
+ * @numeric int
+ * @requires index >= 0
+ * @ensures result.startsWith('alias:')
+ */
 function paletteTabAliasFieldId(index: number): string {
   return `${PALETTE_TAB_ALIAS_FIELD_PREFIX}${index}`
 }
 
+/**
+ * @ensures implies(!fieldId.startsWith(prefix), result === null)
+ */
 export function parsePaletteTabIndexedFieldId(fieldId: string, prefix: string): number | null {
   if (!fieldId.startsWith(prefix)) {
     return null

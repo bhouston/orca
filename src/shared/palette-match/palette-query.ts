@@ -57,6 +57,10 @@ function splitComponents(text: string): string[] {
   return components
 }
 
+/**
+ * @ensures noSlash: implies(!text.includes('/'), result === null)
+ * @ensures parts: implies(result !== null, result.repo.length > 0 && result.branch.length > 0 && result.repo.length + result.branch.length + 1 === text.length)
+ */
 function parseRepoBranch(text: string): { repo: string; branch: string } | null {
   const slashIndex = text.indexOf('/')
   if (slashIndex <= 0 || slashIndex >= text.length - 1) {

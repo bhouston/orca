@@ -55,6 +55,10 @@ const STRENGTH: Record<PaletteMatchQuality, number> = {
   typo: 5
 }
 
+/**
+ * @ensures 0 <= result && result <= 3
+ * @ensures evidence: implies(field.evidenceId !== null && field.evidenceId !== '', result === 3)
+ */
 function fieldCoverage(field: PaletteIndexedField): number {
   if (field.evidenceId) {
     return 3

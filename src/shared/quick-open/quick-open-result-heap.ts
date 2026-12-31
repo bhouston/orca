@@ -82,13 +82,29 @@ function compareRankedResult(a: QuickOpenRankedResult, b: QuickOpenRankedResult)
   )
 }
 
+/**
+ * @numeric int
+ * @ensures 0 <= result
+ */
 function pathDepth(path: string): number {
   return countOf(path, '/') + countOf(path, '\\')
 }
 
 // Hops with indexOf because equal scores are common and this runs for each of them.
+/**
+ * @numeric int
+ * @requires separator.length === 1
+ * @ensures 0 <= result && result <= path.length
+ * @ensures implies(!path.includes(separator), result === 0)
+ */
 function countOf(path: string, separator: string): number {
   let count = 0
+  /**
+   * @invariant -1 <= at && at < path.length
+   * @invariant 0 <= count && implies(at !== -1, count <= at) && count <= path.length
+   * @invariant implies(!path.includes(separator), count === 0 && at === -1)
+   * @decreases at === -1 ? 0 : path.length - at
+   */
   for (let at = path.indexOf(separator); at !== -1; at = path.indexOf(separator, at + 1)) {
     count++
   }

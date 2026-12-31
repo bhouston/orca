@@ -1,4 +1,10 @@
+/**
+ * @ensures result === (code >= 65 && code <= 90)
+ */
 const isUpper = (code: number): boolean => code >= 65 && code <= 90
+/**
+ * @ensures result === (code >= 97 && code <= 122)
+ */
 const isLower = (code: number): boolean => code >= 97 && code <= 122
 
 /** Where camelCase words start; in ASCII each character keeps its offset in the lowercased path. */

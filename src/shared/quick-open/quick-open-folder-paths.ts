@@ -7,6 +7,12 @@ const MIN_FOLDER_LIMIT = 256
 // Past this many, walking every folder is itself the cost to avoid.
 const FULL_WALK_FACTOR = 4
 
+/**
+ * @numeric int
+ * @requires fileCount >= 0 && fileCount <= 4294967295
+ * @ensures 256 <= result && result * 8 >= fileCount
+ * @ensures implies(fileCount <= 2048, result === 256)
+ */
 function folderPathLimit(fileCount: number): number {
   return Math.max(MIN_FOLDER_LIMIT, Math.ceil(fileCount / FILES_PER_FOLDER))
 }
@@ -29,14 +35,30 @@ export function withFolderPaths(files: readonly string[]): readonly string[] {
   return result
 }
 
+/**
+ * @ensures result === path.endsWith('/')
+ */
 export function isFolderPath(path: string): boolean {
   return path.endsWith('/')
 }
 
-/** Each folder holding a file; null past `ceiling` folders. */
+/**
+ * Each folder holding a file; null past `ceiling` folders.
+ * @numeric int
+ * @requires ceiling >= 0
+ * @ensures none: implies(files.length === 0, result !== null && result.size === 0)
+ * @ensures few: implies(result !== null, result.size <= ceiling)
+ */
 function everyFolder(files: readonly string[], ceiling: number): Set<string> | null {
   const folders = new Set<string>()
+  /**
+   * @invariant folders.size <= ceiling && implies(files.length === 0, folders.size === 0)
+   */
   for (const file of files) {
+    /**
+     * @invariant -1 <= end && end < file.length && folders.size <= ceiling
+     * @decreases end + 1
+     */
     for (let end = file.lastIndexOf('/'); end > 0; end = file.lastIndexOf('/', end - 1)) {
       const folder = file.slice(0, end + 1)
       // A seen folder already added its own parents.
@@ -52,8 +74,19 @@ function everyFolder(files: readonly string[], ceiling: number): Set<string> | n
   return folders
 }
 
+/**
+ * @numeric int
+ * @ensures 0 <= result && result <= folder.length
+ * @ensures implies(!folder.includes('/'), result === 0)
+ */
 const depthOf = (folder: string): number => {
   let depth = 0
+  /**
+   * @invariant -1 <= index && index < folder.length
+   * @invariant 0 <= depth && implies(index !== -1, depth <= index) && depth <= folder.length
+   * @invariant implies(!folder.includes('/'), depth === 0 && index === -1)
+   * @decreases index === -1 ? 0 : folder.length - index
+   */
   for (let index = folder.indexOf('/'); index !== -1; index = folder.indexOf('/', index + 1)) {
     depth++
   }

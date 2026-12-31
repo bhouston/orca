@@ -37,10 +37,19 @@ export function matchQuickOpenSeparatorAlternatives(
   return Number.isFinite(score) ? score : null
 }
 
-/** Whether `filename` contains `query` with any of -, _ or space standing in for each separator. */
+/**
+ * Whether `filename` contains `query` with any of -, _ or space standing in for each separator.
+ * @numeric int
+ * @requires query.length > 0
+ * @ensures longer: implies(query.length > filename.length, result === false)
+ */
 export function filenameContainsSeparatorVariant(filename: string, query: string): boolean {
   const startsWithSeparator = query[0] === '-' || query[0] === '_'
   const lastStart = filename.length - query.length
+  /**
+   * @invariant 0 <= start
+   * @decreases lastStart + 1 - start
+   */
   for (let start = 0; start <= lastStart; start++) {
     if (!startsWithSeparator) {
       start = filename.indexOf(query[0], start)
@@ -49,6 +58,10 @@ export function filenameContainsSeparatorVariant(filename: string, query: string
       }
     }
     let offset = 0
+    /**
+     * @invariant 0 <= offset && offset <= query.length
+     * @decreases query.length - offset
+     */
     while (offset < query.length) {
       const expected = query[offset]
       const actual = filename[start + offset]
@@ -74,19 +87,26 @@ export function filenameContainsSeparatorVariant(filename: string, query: string
  * Where `query` ends as a prefix of `filename` from `start` when `-`, `_` and ` ` after the first
  * matched character are skipped, past any trailing separators; -1 when it is not a prefix.
  * Walks indexes so no stripped copy is made.
+ * @numeric int
+ * @requires 0 <= start && start <= filename.length
+ * @ensures result === -1 || (start <= result && result <= filename.length)
  */
 function separatorEquivalentPrefixEnd(filename: string, query: string, start: number): number {
   let qi = 0
+  /**
+   * @invariant start <= fi && fi <= filename.length + 1 && 0 <= qi && qi <= query.length
+   * @decreases filename.length + 1 - fi
+   */
   for (let fi = start; fi <= filename.length; fi++) {
-    // charCodeAt is NaN at the end, so the last step always returns.
-    const code = filename.charCodeAt(fi)
-    if (qi > 0 && (code === 45 || code === 95 || code === 32)) {
+    // charAt is empty at the end, so the last step always returns.
+    const char = filename.charAt(fi)
+    if (qi > 0 && (char === '-' || char === '_' || char === ' ')) {
       continue
     }
     if (qi === query.length) {
       return fi
     }
-    if (code !== query.charCodeAt(qi)) {
+    if (char !== query.charAt(qi)) {
       return -1
     }
     qi++
@@ -94,12 +114,23 @@ function separatorEquivalentPrefixEnd(filename: string, query: string, start: nu
   return -1
 }
 
-/** Skips one leading `.` unless the query starts with one, so `env` is exact for `.env`. */
+/**
+ * Skips one leading `.` unless the query starts with one, so `env` is exact for `.env`.
+ * @numeric int
+ * @ensures result === 0 || (result === 1 && filename.length > 0)
+ * @ensures dot: implies(filename.charAt(0) === '.' && query.charAt(0) !== '.', result === 1)
+ */
 function prefixStart(filename: string, query: string): number {
-  return filename.charCodeAt(0) === 46 && query.charCodeAt(0) !== 46 ? 1 : 0
+  return filename.charAt(0) === '.' && query.charAt(0) !== '.' ? 1 : 0
 }
 
-/** An exact filename or `query.ext` scores 100, any other filename prefix 50. */
+/**
+ * An exact filename or `query.ext` scores 100, any other filename prefix 50.
+ * @numeric int
+ * @requires 0 <= prefixEnd && prefixEnd <= filename.length
+ * @ensures result === 100 || result === 50
+ * @ensures whole: implies(prefixEnd === filename.length, result === 100)
+ */
 function prefixBonusAt(filename: string, prefixEnd: number): number {
   return prefixEnd === filename.length ||
     (filename.charCodeAt(prefixEnd) === 46 && !filename.includes('.', prefixEnd + 1))
@@ -107,6 +138,10 @@ function prefixBonusAt(filename: string, prefixEnd: number): number {
     : 50
 }
 
+/**
+ * @numeric int
+ * @ensures result === 0 || result === 50 || result === 100
+ */
 export function filenamePrefixBonus(
   filename: string,
   query: string,
@@ -123,13 +158,22 @@ export function filenamePrefixBonus(
   return prefixEnd === -1 ? 0 : prefixBonusAt(filename, prefixEnd)
 }
 
-/** Ranks `default.ini` above `default.ini.example`, which tie on every other rule. */
+/**
+ * Ranks `default.ini` above `default.ini.example`, which tie on every other rule.
+ * @numeric int
+ * @ensures same: implies(query === lowerPath, result === 50)
+ * @ensures onlyAtTheEnd: implies(!lowerPath.endsWith(query), result === 0)
+ * @ensures result === 0 || result === 50
+ */
 export function pathEndBonus(query: string, lowerPath: string): number {
   const start = lowerPath.length - query.length
-  const startsSegment = start === 0 || lowerPath.charCodeAt(start - 1) === 47
+  const startsSegment = start === 0 || lowerPath.charAt(start - 1) === '/'
   return startsSegment && lowerPath.endsWith(query) ? 50 : 0
 }
 
+/**
+ * @ensures result === (code === 45 || code === 95 || code === 32)
+ */
 const isSeparator = (code: number): boolean => code === 45 || code === 95 || code === 32
 
 /**

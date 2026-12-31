@@ -22,7 +22,10 @@ function isCombiningMark(codePoint: number): boolean {
 /** Turkish İ lowercases to i + U+0307 (dot above). */
 export const LOWERCASE_DOTTED_I = 'i\u0307'
 
-/** Drop the dot of a lowercased Turkish İ so a plain-i query still matches; re-compose any other marks. */
+/**
+ * Drop the dot of a lowercased Turkish İ so a plain-i query still matches; re-compose any other marks.
+ * @ensures implies(!lower.includes('i\u0307'), result === lower)
+ */
 export function foldDottedI(lower: string): string {
   if (lower === LOWERCASE_DOTTED_I) {
     return 'i'

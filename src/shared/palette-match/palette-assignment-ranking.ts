@@ -105,6 +105,13 @@ export function selectThresholdAssignment(
   return remaining.map((entries) => entries[0])
 }
 
+/**
+ * @numeric int
+ * @requires 0 <= candidate.recovery && candidate.recovery <= 1 && 0 <= candidate.wordMatch && candidate.wordMatch <= 1
+ * @requires 0 <= candidate.coverage && candidate.coverage <= 3 && 0 <= candidate.containerOnly && candidate.containerOnly <= 1
+ * @requires 0 <= candidate.strength && candidate.strength <= 5
+ * @ensures result === candidate.recovery * 96 + candidate.wordMatch * 48 + candidate.coverage * 12 + candidate.containerOnly * 6 + candidate.strength
+ */
 function candidateMetricKey(candidate: TokenCandidate): number {
   return (
     ((((candidate.recovery * 2 + candidate.wordMatch) * 4 + candidate.coverage) * 2 +
