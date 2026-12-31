@@ -20,7 +20,7 @@ const checks = [
     (integer) => ({ value: [0, 80, 90, integer(-1000, 1000) / 10][integer(0, 3)] }),
     ({ value }) => {
       const result = getUsageHealthTone(value)
-      return (value === 0 ? result === 'healthy' : true) && (value === 80 ? result === 'warning' : true) && (value === 90 ? result === 'urgent' : true)
+      return (value === 0 ? result === 'healthy' : true) && (value === 80 ? result === 'warning' : true) && (value === 90 ? result === 'urgent' : true) && (value >= 0 && value < 79.5 ? result === 'healthy' : true) && (value >= 80.5 && value < 89.5 ? result === 'warning' : true) && (value >= 90.5 && value <= 100 ? result === 'urgent' : true)
     },
     { numRuns: 5000 }
   )

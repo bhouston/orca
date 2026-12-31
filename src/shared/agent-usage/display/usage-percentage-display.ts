@@ -36,6 +36,9 @@ export type UsageHealthTone = 'healthy' | 'warning' | 'urgent'
  * @ensures usedPercent === 0 ? result === 'healthy' : true
  * @ensures usedPercent === 80 ? result === 'warning' : true
  * @ensures usedPercent === 90 ? result === 'urgent' : true
+ * @ensures usedPercent >= 0 && usedPercent < 79.5 ? result === 'healthy' : true
+ * @ensures usedPercent >= 80.5 && usedPercent < 89.5 ? result === 'warning' : true
+ * @ensures usedPercent >= 90.5 && usedPercent <= 100 ? result === 'urgent' : true
  */
 export function getUsageHealthTone(usedPercent: number): UsageHealthTone {
   const used = clampUsedPercent(usedPercent)
