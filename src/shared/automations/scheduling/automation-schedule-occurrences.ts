@@ -82,6 +82,9 @@ function timesOnDay(rule: ParsedSchedule, calendar: ScheduleCalendar): (day: num
     : (day) => rruleTimesOn(rule, calendar, day)
 }
 
+/**
+ * @ensures implies(rule.kind === 'cron', result === !rule.fixedTime)
+ */
 function scansMinutes(rule: ParsedSchedule): boolean {
   return rule.kind === 'cron' ? !rule.fixedTime : rule.freq === 'HOURLY'
 }
@@ -141,6 +144,11 @@ function scanMinutes(
   return null
 }
 
+/**
+ * @numeric int
+ * @ensures hourly: implies(args.preset === 'hourly' && args.minute >= 0 && args.minute <= 59, result === `FREQ=HOURLY;BYMINUTE=${args.minute}`)
+ * @ensures daily: implies(args.preset === 'daily' && args.minute >= 0 && args.minute <= 59 && args.hour >= 0 && args.hour <= 23, result === `FREQ=DAILY;BYHOUR=${args.hour};BYMINUTE=${args.minute}`)
+ */
 export function buildAutomationRrule(args: {
   preset: Exclude<AutomationSchedulePreset, 'custom'>
   hour: number
@@ -162,6 +170,11 @@ export function buildAutomationRrule(args: {
   return `FREQ=DAILY;BYHOUR=${hour};BYMINUTE=${minute}`
 }
 
+/**
+ * @numeric int
+ * @ensures hourly: implies(args.preset === 'hourly' && args.minute >= 0 && args.minute <= 59, result === `${args.minute} * * * *`)
+ * @ensures daily: implies(args.preset === 'daily' && args.minute >= 0 && args.minute <= 59 && args.hour >= 0 && args.hour <= 23, result === `${args.minute} ${args.hour} * * *`)
+ */
 export function buildAutomationCronSchedule(args: {
   preset: Exclude<AutomationSchedulePreset, 'custom'>
   hour: number

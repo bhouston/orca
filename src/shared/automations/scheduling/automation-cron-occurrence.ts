@@ -12,6 +12,13 @@ function addLocalDays(day: number, days: number): number {
 }
 
 // Why: local-field recomposition resolves a repeated fall-back minute to the earlier offset.
+/**
+ * @numeric int
+ * @requires Math.abs(timestamp) <= 8640000000000000
+ * @ensures notAfter: result <= timestamp
+ * @ensures withinTheMinute: timestamp - result < 60000
+ * @ensures whole: result % 60000 === 0
+ */
 export function floorToMinute(timestamp: number): number {
   return Math.floor(timestamp / 60_000) * 60_000
 }
@@ -35,6 +42,11 @@ export function cronDateMatches(
   return cronWallDateMatches(rule, calendar.fields(timestamp))
 }
 
+/**
+ * @ensures month: implies(!rule.months.has(wall.month), result === false)
+ * @ensures either: implies(rule.months.has(wall.month) && rule.dayOfMonthRestricted && rule.dayOfWeekRestricted, result === (rule.daysOfMonth.has(wall.day) || rule.daysOfWeek.has(wall.weekday)))
+ * @ensures both: implies(rule.months.has(wall.month) && !(rule.dayOfMonthRestricted && rule.dayOfWeekRestricted), result === (rule.daysOfMonth.has(wall.day) && rule.daysOfWeek.has(wall.weekday)))
+ */
 export function cronWallDateMatches(
   rule: ParsedCron,
   wall: { month: number; day: number; weekday: number }

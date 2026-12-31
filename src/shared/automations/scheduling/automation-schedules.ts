@@ -59,6 +59,9 @@ function getSingleSetValue(values: Set<number>): number | null {
   return values.values().next().value as number
 }
 
+/**
+ * @ensures implies(values.size !== expected.length, result === false)
+ */
 function setContainsExactly(values: Set<number>, expected: readonly number[]): boolean {
   if (values.size !== expected.length) {
     return false
@@ -66,10 +69,22 @@ function setContainsExactly(values: Set<number>, expected: readonly number[]): b
   return expected.every((value) => values.has(value))
 }
 
+/**
+ * @numeric int
+ * @requires min >= 0 && min <= max && max <= 1000
+ * @ensures size: implies(result, values.size === max - min + 1)
+ * @ensures members: implies(result, values.has(min) && values.has(max))
+ */
 function setContainsRange(values: Set<number>, min: number, max: number): boolean {
   if (values.size !== max - min + 1) {
     return false
   }
+  /**
+   * @invariant min <= value && value <= max + 1
+   * @invariant implies(value > min, values.has(min))
+   * @invariant implies(value > max, values.has(max))
+   * @decreases max + 1 - value
+   */
   for (let value = min; value <= max; value += 1) {
     if (!values.has(value)) {
       return false

@@ -163,12 +163,23 @@ export function parseCronExpression(
   }
 }
 
+/**
+ * @numeric int
+ * @requires maxFields >= 1
+ * @ensures result.length <= maxFields
+ */
 export function getAutomationCronExpressionFields(expression: string, maxFields = 5): string[] {
   if (isClipboardTextByteLengthOverLimit(expression, AUTOMATION_CRON_EXPRESSION_MAX_BYTES)) {
     return []
   }
   const fields: string[] = []
   let tokenStart = -1
+  /**
+   * @invariant 0 <= index && index <= expression.length + 1
+   * @invariant -1 <= tokenStart && tokenStart <= index
+   * @invariant fields.length < maxFields && fields.length <= index
+   * @decreases expression.length + 1 - index
+   */
   for (let index = 0; index <= expression.length; index += 1) {
     const isEnd = index === expression.length
     if (!isEnd && !isWhitespaceCode(expression.charCodeAt(index))) {

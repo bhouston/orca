@@ -43,6 +43,9 @@ export const DAY_NAMES: Record<string, number> = {
 }
 
 // Cron numbers are decimal digits; stored rows keep Number()'s wider reading (`0x10` fires at :16).
+/**
+ * @ensures strict: implies(strictInput && value === '', Number.isNaN(result))
+ */
 function parseCronInteger(value: string, strictInput: boolean): number {
   return strictInput && !/^\d+$/.test(value) ? Number.NaN : Number(value)
 }
@@ -149,11 +152,15 @@ export function parseCronField(args: {
   return result
 }
 
+/**
+ * @ensures implies(hours.size === 0, result === false)
+ */
 export function hasNeighboringCronHours(hours: Set<number>): boolean {
   return [...hours].some((hour) => hours.has((hour + 1) % 24))
 }
 
 // Follow vixie/robfig star restriction, including */2, over ambiguous crontab prose; treating it as restricted flips AND to OR and fires ~8x more.
 export function isCronFieldRestricted(field: string): boolean {
-  return !field.split(',').some((term) => term.split('/')[0].trim() === '*')
+  const terms = field.split(',')
+  return !terms.some((term) => term.split('/')[0].trim() === '*')
 }

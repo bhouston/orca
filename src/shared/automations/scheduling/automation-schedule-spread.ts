@@ -32,12 +32,20 @@ export function automationScheduleSpreadMs(
     : 0
 }
 
-/** A next run whose time passed within the start window is starting now, not overdue. */
+/**
+ * A next run whose time passed within the start window is starting now, not overdue.
+ * @ensures startingNow: implies(nextRunAt <= now && now - nextRunAt <= 240000, result === now)
+ * @ensures future: implies(nextRunAt > now, result === nextRunAt)
+ * @ensures overdue: implies(now - nextRunAt > 240000, result === nextRunAt)
+ */
 export function shownNextRunAt(nextRunAt: number, now: number): number {
   return nextRunAt <= now && now - nextRunAt <= SCHEDULED_START_WINDOW_MS ? now : nextRunAt
 }
 
-/** FNV-1a of the id with a murmur3 finalizer, so ids differing in one character still spread; in [0, 1). */
+/**
+ * FNV-1a of the id with a murmur3 finalizer, so ids differing in one character still spread; in [0, 1).
+ * @ensures 0 <= result && result < 1
+ */
 export function idFraction(id: string): number {
   let hash = 0x811c9dc5
   for (let index = 0; index < id.length; index += 1) {

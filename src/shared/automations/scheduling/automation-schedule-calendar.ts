@@ -136,6 +136,9 @@ export function isKnownTimeZone(timeZone: string): boolean {
   }
 }
 
+/**
+ * @ensures result.length >= 60
+ */
 export function unknownTimeZoneMessage(timeZone: string): string {
   return `Unknown time zone ${JSON.stringify(timeZone)}; use an IANA name like America/New_York.`
 }

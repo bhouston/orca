@@ -6,20 +6,31 @@ const START_RETRY_DELAYS_MS: readonly number[] = [2 * 60_000, 5 * 60_000, 15 * 6
 /** The first attempt plus its retries. */
 export const MAX_START_ATTEMPTS = START_RETRY_DELAYS_MS.length + 1
 
+/**
+ * @ensures result === (run.status === 'dispatch_failed' && run.retryableStartFailure === true)
+ */
 export function isRetryableStartFailure(
   run: Pick<AutomationRun, 'status' | 'retryableStartFailure'>
 ): boolean {
   return run.status === 'dispatch_failed' && run.retryableStartFailure === true
 }
 
-/** A refused, missed, or transiently failed-before-start run never started the agent, so its occurrence is still unrun. */
+/**
+ * A refused, missed, or transiently failed-before-start run never started the agent, so its occurrence is still unrun.
+ * @ensures failed: implies(run.status === 'dispatch_failed' && run.retryableStartFailure === true, result === false)
+ * @ensures skipped: implies(run.status === 'skipped_unavailable', result === false)
+ */
 export function claimsTheRun(
   run: Pick<AutomationRun, 'status' | 'retryableStartFailure'>
 ): boolean {
   return !run.status.startsWith('skipped_') && !isRetryableStartFailure(run)
 }
 
-/** A temporary failure, or a refusal before any agent opened: neither ends a failed occurrence's retries. */
+/**
+ * A temporary failure, or a refusal before any agent opened: neither ends a failed occurrence's retries.
+ * @ensures implies(run.status === 'dispatch_failed' && run.retryableStartFailure === true, result === true)
+ * @ensures launched: implies(run.launchedAt !== undefined && run.status !== 'dispatch_failed', result === false)
+ */
 export function allowsStartRetry(
   run: Pick<AutomationRun, 'status' | 'retryableStartFailure' | 'launchedAt'>
 ): boolean {
@@ -37,6 +48,9 @@ type StartRetryBackoff<Run> =
   | { kind: 'waiting'; nextAt: number }
   | { kind: 'retry'; latest: Run }
 
+/**
+ * @ensures notBefore: implies(Number.isFinite(run.createdAt) && run.startedAt === undefined && run.dispatchedAt === undefined && run.launchedAt === undefined && run.createdAt >= 0, result === run.createdAt)
+ */
 function attemptedAt(run: StartAttempt): number {
   return Math.max(run.createdAt, run.startedAt ?? 0, run.dispatchedAt ?? 0, run.launchedAt ?? 0)
 }

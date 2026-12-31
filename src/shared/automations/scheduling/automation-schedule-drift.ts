@@ -71,6 +71,10 @@ function compareMatchingDays(
   return { previousDays, currentDays, sameDays }
 }
 
+/**
+ * @requires days >= 0 && days <= 730
+ * @ensures result >= 0
+ */
 function runsPerYear(rule: ParsedCron, days: number): number {
   return Math.round((days / 2) * rule.hours.size * rule.minutes.size)
 }
