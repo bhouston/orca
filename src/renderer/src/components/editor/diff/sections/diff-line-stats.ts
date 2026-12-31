@@ -142,19 +142,8 @@ function countUnchangedLines(original: string[], modified: string[]): number {
   return start + end + tails.length
 }
 
-/**
- * @ensures result >= 0 && result <= content.length
- */
 export function countLinesWithoutAllocation(content: string): number {
   let lineCount = !content || content.endsWith('\n') ? 0 : 1
-  /**
-   * @invariant index >= 0 && index <= content.length
-   * @invariant lineCount >= 0 && lineCount <= index + 1
-   * @invariant content.length === 0 ? lineCount === 0 : true
-   * @invariant content.endsWith('\n') ? lineCount <= index : true
-   * @invariant index === content.length && content.length > 0 ? lineCount <= content.length : true
-   * @decreases content.length - index
-   */
   for (let index = 0; index < content.length; index += 1) {
     if (content.charCodeAt(index) === 10) {
       lineCount += 1

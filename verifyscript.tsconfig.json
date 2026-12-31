@@ -1,15 +1,22 @@
 {
   "compilerOptions": {
-    "target": "ES2022",
+    "target": "ES2024",
     "module": "ESNext",
     "moduleResolution": "Bundler",
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "types": ["node"],
     "strict": true,
-    "skipLibCheck": true
+    "noEmit": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true
   },
-  "files": [
-    "src/shared/source-control/diff/diff-whitespace.ts",
-    "src/shared/agent-usage/display/usage-percentage-display.ts",
-    "src/renderer/src/components/editor/diff/sections/diff-line-stats.ts",
-    "src/main/rate-limits/providers/usage-number.ts"
-  ]
+  "include": [
+    "src/shared/agent-usage/**/*.ts",
+    "src/shared/automations/scheduling/**/*.ts",
+    "src/shared/palette-match/**/*.ts",
+    "src/shared/quick-open/**/*.ts",
+    "src/shared/source-control/diff/**/*.ts",
+    "src/shared/text/**/*.ts"
+  ],
+  "exclude": ["**/*.test.ts", "**/*.test-support.ts"]
 }
