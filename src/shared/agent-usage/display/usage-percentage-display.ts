@@ -13,6 +13,7 @@ export function normalizeUsagePercentageDisplay(value: unknown): UsagePercentage
  * @ensures usedPercent !== usedPercent ? result === 0 : true
  * @ensures usedPercent === 0 ? result === 0 : true
  * @ensures usedPercent === 100 ? result === 100 : true
+ * @ensures usedPercent >= 0 && usedPercent <= 100 ? result >= usedPercent - 0.5 && result <= usedPercent + 0.5 : true
  */
 export function clampUsedPercent(usedPercent: number): number {
   if (!Number.isFinite(usedPercent)) {
