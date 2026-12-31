@@ -15,7 +15,10 @@ export function normalizeUsageMachine(value: unknown): UsageMachine {
 type UsageAreaSurface = 'menu' | 'empty' | 'none'
 
 /** What the status bar's usage area shows. A saved pick keeps the menu: it holds the only way back.
- *  An open menu, or a machine still answering, keeps it too, so a switch never closes it. */
+ *  An open menu, or a machine still answering, keeps it too, so a switch never closes it.
+ * @ensures pinned: implies(args.pickedMachine !== null || args.menuOpen === true || args.loading === true, result === 'menu')
+ * @ensures empty: implies(args.pickedMachine === null && !args.menuOpen && !args.loading, result === (args.empty ? 'empty' : args.hasMeters ? 'menu' : 'none'))
+ */
 export function usageAreaSurface(args: {
   pickedMachine: UsageMachine
   empty: boolean

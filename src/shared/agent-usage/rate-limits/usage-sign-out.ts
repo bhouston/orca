@@ -21,11 +21,17 @@ export function usageSignedOutAt(reading: ProviderRateLimits): number | undefine
   )
 }
 
-/** Claude refuses every turn of this login, usually because its plan ended. */
+/**
+ * Claude refuses every turn of this login, usually because its plan ended.
+ * @ensures implies(reading.provider !== 'claude', result === false)
+ */
 export const hasNoClaudePlan = (reading: ProviderRateLimits): boolean =>
   reading.provider === 'claude' && reading.usageMetadata?.failureKind === 'no-subscription'
 
-/** When Claude refused the plan, not when that answer was last repeated. */
+/**
+ * When Claude refused the plan, not when that answer was last repeated.
+ * @ensures implies(reading.provider !== 'claude', result === undefined)
+ */
 export const claudePlanRefusedAt = (reading: ProviderRateLimits): number | undefined =>
   hasNoClaudePlan(reading) ? (reading.usageMetadata?.planRefusedAt ?? reading.updatedAt) : undefined
 

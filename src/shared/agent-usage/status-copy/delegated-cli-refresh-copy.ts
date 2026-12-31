@@ -6,6 +6,11 @@ export type DelegatedCliRefreshProvider = Extract<
   'grok' | 'kimi' | 'mistral-vibe'
 >
 
+/**
+ * @ensures implies(p.usageMetadata === undefined, result === null)
+ * @ensures onlyThese: implies(p.provider !== 'grok' && p.provider !== 'kimi' && p.provider !== 'mistral-vibe', result === null)
+ * @ensures same: implies(result !== null, result === p.provider)
+ */
 export function getDelegatedCliRefreshProvider(p: {
   provider: string
   usageMetadata?: { failureKind?: string }

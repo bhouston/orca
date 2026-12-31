@@ -29,6 +29,7 @@ export function readUtf8CodePointAt(text: string, index: number): number {
 }
 
 /**
+ * @ensures empty: implies(text === '', !result.exceededLimit)
  * @ensures implies(!result.exceededLimit, result.byteLength >= text.length && result.byteLength <= 3 * text.length)
  * @ensures implies(result.exceededLimit, options.stopAfterBytes !== undefined && result.byteLength > options.stopAfterBytes)
  */

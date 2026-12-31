@@ -1,6 +1,12 @@
 // Share renderer/mobile countdown copy without platform imports.
 
-/** The reset time when it is a representable Date (the range Intl date formatting accepts), else null. */
+/**
+ * The reset time when it is a representable Date (the range Intl date formatting accepts), else null.
+ * @ensures missing: implies(resetsAt === null || resetsAt === undefined, result === null)
+ * @ensures same: implies(result !== null, result === resetsAt)
+ * @ensures range: implies(result !== null, Math.abs(result) <= 8640000000000000)
+ * @ensures kept: implies(typeof resetsAt === 'number' && Math.abs(resetsAt) <= 8640000000000000, result === resetsAt)
+ */
 export function validResetAt(resetsAt: number | null | undefined): number | null {
   return resetsAt != null && Number.isFinite(new Date(resetsAt).getTime()) ? resetsAt : null
 }
@@ -43,12 +49,18 @@ const MINUTE_MS = 60_000
 const HOUR_MS = 60 * MINUTE_MS
 const DAY_MS = 24 * HOUR_MS
 
-/** Schedule just past the next floored minute/hour label boundary, not every second; choose the earliest delay across future resets. */
+/**
+ * Schedule just past the next floored minute/hour label boundary, not every second; choose the earliest delay across future resets.
+ * @ensures none: implies(resetTimes.length === 0, result === null)
+ */
 export function getResetCountdownNextTickDelay(
   now: number,
   resetTimes: readonly number[]
 ): number | null {
   let nextDelay: number | null = null
+  /**
+   * @invariant nextDelay === null || resetTimes.length > 0
+   */
   for (const resetAt of resetTimes) {
     if (!Number.isFinite(resetAt) || resetAt <= now) {
       continue

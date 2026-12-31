@@ -4,7 +4,7 @@ import { getUsageWindowSections } from '../display/usage-provider-windows'
 import type { ProviderRateLimits, RateLimitWindow } from './rate-limit-types'
 import { isPlainRecord } from '../../validation/plain-record'
 
-const USAGE_READINGS_VERSION = 1 as const
+const USAGE_READINGS_VERSION = 1
 const USAGE_READINGS_RETENTION_DAYS = 14
 export const USAGE_READINGS_RETENTION_SEC = USAGE_READINGS_RETENTION_DAYS * 24 * 60 * 60
 export const MAX_FUTURE_CLOCK_SKEW_SEC = 5 * 60
@@ -13,6 +13,10 @@ export const MAX_POINTS_PER_SERIES = 400
 export const MAX_SERIES_COUNT = 128
 const RESET_CHANGE_TOLERANCE_SEC = 60
 
+/**
+ * @ensures missing: implies(previous === null || next === null, result === (previous !== next))
+ * @ensures tolerance: implies(previous !== null && next !== null, result === (Math.abs(next - previous) >= 60))
+ */
 export function hasUsageReadingResetChanged(previous: number | null, next: number | null): boolean {
   if (previous === null || next === null) {
     return previous !== next
@@ -103,10 +107,18 @@ type ParsedUsageReadingSeriesKey = {
   windowKey: string
 }
 
+/**
+ * @ensures separatorFree: !result.includes('|')
+ * @ensures result.length === segment.length
+ * @ensures implies(!segment.includes('|'), result === segment)
+ */
 export function sanitizeUsageReadingKeySegment(segment: string): string {
   return segment.replaceAll('|', '_')
 }
 
+/**
+ * @ensures result.length === hostId.length + provider.length + accountKey.length + windowKey.length + 3
+ */
 export function buildUsageReadingSeriesKey(
   hostId: string,
   provider: string,
@@ -121,6 +133,9 @@ export function buildUsageReadingSeriesKey(
   ].join('|')
 }
 
+/**
+ * @ensures implies(!key.includes('|'), result === null)
+ */
 export function parseUsageReadingSeriesKey(key: string): ParsedUsageReadingSeriesKey | null {
   const parts = key.split('|')
   if (parts.length !== 4 || parts.some((part) => part.length === 0)) {
@@ -134,6 +149,9 @@ export function parseUsageReadingSeriesKey(key: string): ParsedUsageReadingSerie
   }
 }
 
+/**
+ * @ensures result.version === 1
+ */
 export function createEmptyUsageReadingsSnapshot(): UsageReadingsSnapshot {
   return {
     version: USAGE_READINGS_VERSION,

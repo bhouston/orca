@@ -12,6 +12,10 @@ type ResettableUsageLimits = {
   buckets?: readonly ResettableUsageWindow[]
 }
 
+/**
+ * @ensures unknown: implies(window.resetsAt === null, result === true)
+ * @ensures known: implies(window.resetsAt !== null && Math.abs(window.resetsAt) <= 8640000000000000, result === (window.resetsAt > now))
+ */
 function isCurrentWindow(window: ResettableUsageWindow, now: number): boolean {
   const resetAt = validResetAt(window.resetsAt)
   return resetAt === null || resetAt > now

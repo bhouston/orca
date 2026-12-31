@@ -5,14 +5,17 @@ export const CURSOR_MODELS_BUCKET_NAME = 'Cursor Models'
 export const CURSOR_OTHER_MODELS_BUCKET_NAME = 'Other Models'
 export const CURSOR_ON_DEMAND_BUCKET_NAME = 'On-demand'
 
-const CURSOR_USAGE_BUCKET_NAMES = [
+const CURSOR_USAGE_BUCKET_NAMES: readonly string[] = [
   CURSOR_MODELS_BUCKET_NAME,
   CURSOR_OTHER_MODELS_BUCKET_NAME,
   CURSOR_ON_DEMAND_BUCKET_NAME
-] as const
+]
 
+/**
+ * @ensures result === (name === 'Cursor Models' || name === 'Other Models' || name === 'On-demand')
+ */
 export function isCursorUsageBucket(name: string): boolean {
-  return CURSOR_USAGE_BUCKET_NAMES.some((bucket) => bucket === name)
+  return CURSOR_USAGE_BUCKET_NAMES.includes(name)
 }
 
 export function formatCursorUsageBucketLabel(

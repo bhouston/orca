@@ -26,6 +26,11 @@ export type ClaudeStatusLineRateLimits = {
   sevenDay: ClaudeStatusLineWindow | null
 }
 
+/**
+ * @ensures number: implies(typeof value === 'number' && Number.isFinite(value), result === value)
+ * @ensures otherwise: implies(typeof value !== 'number', result === undefined)
+ * @ensures finite: implies(result !== undefined, Number.isFinite(result))
+ */
 function finiteNumber(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isFinite(value) ? value : undefined
 }

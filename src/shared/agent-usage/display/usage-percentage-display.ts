@@ -1,21 +1,23 @@
 export type UsagePercentageDisplay = 'used' | 'remaining'
 
 // Why: missing settings preserve the consumption-meter behavior introduced in #8167.
-export const DEFAULT_USAGE_PERCENTAGE_DISPLAY: UsagePercentageDisplay = 'used'
+export const DEFAULT_USAGE_PERCENTAGE_DISPLAY = 'used'
 
+/**
+ * @ensures known: implies(value === 'used' || value === 'remaining', result === value)
+ * @ensures otherwise: implies(value !== 'used' && value !== 'remaining', result === 'used')
+ */
 export function normalizeUsagePercentageDisplay(value: unknown): UsagePercentageDisplay {
   return value === 'used' || value === 'remaining' ? value : DEFAULT_USAGE_PERCENTAGE_DISPLAY
 }
 
 // Share clamp/round for bar and label; finite raw and pre-clamped inputs then display identically (#7574).
 /**
- * @ensures result >= 0 && result <= 100
- * @ensures usedPercent !== usedPercent ? result === 0 : true
- * @ensures usedPercent === 0 ? result === 0 : true
- * @ensures usedPercent === 100 ? result === 100 : true
- * @ensures usedPercent === 80 ? result === 80 : true
- * @ensures usedPercent === 90 ? result === 90 : true
- * @ensures usedPercent >= 0 && usedPercent <= 100 ? result >= usedPercent - 0.5 && result <= usedPercent + 0.5 : true
+ * @ensures range: 0 <= result && result <= 100 && Number.isInteger(result)
+ * @ensures invalid: implies(!Number.isFinite(usedPercent), result === 0)
+ * @ensures nearest: implies(usedPercent >= 0 && usedPercent <= 100, result === Math.round(usedPercent))
+ * @ensures below: implies(usedPercent < 0, result === 0)
+ * @ensures above: implies(usedPercent > 100 && Number.isFinite(usedPercent), result === 100)
  */
 export function clampUsedPercent(usedPercent: number): number {
   if (!Number.isFinite(usedPercent)) {
@@ -33,12 +35,8 @@ export type UsageHealthTone = 'healthy' | 'warning' | 'urgent'
 
 /**
  * Tone always follows consumption, whichever percentage the user chose to display.
- * @ensures usedPercent === 0 ? result === 'healthy' : true
- * @ensures usedPercent === 80 ? result === 'warning' : true
- * @ensures usedPercent === 90 ? result === 'urgent' : true
- * @ensures usedPercent >= 0 && usedPercent < 79.5 ? result === 'healthy' : true
- * @ensures usedPercent >= 80.5 && usedPercent < 89.5 ? result === 'warning' : true
- * @ensures usedPercent >= 90.5 && usedPercent <= 100 ? result === 'urgent' : true
+ * @ensures urgent: (result === 'urgent') === (Number.isFinite(usedPercent) && usedPercent >= 89.5)
+ * @ensures warning: (result === 'warning') === (usedPercent >= 79.5 && usedPercent < 89.5)
  */
 export function getUsageHealthTone(usedPercent: number): UsageHealthTone {
   const used = clampUsedPercent(usedPercent)
@@ -51,6 +49,10 @@ export function getUsageHealthTone(usedPercent: number): UsageHealthTone {
   return 'healthy'
 }
 
+/**
+ * @ensures invalid: implies(!Number.isFinite(usedPercent), result === 0)
+ * @ensures used: implies(display === 'used' && usedPercent >= 0 && usedPercent <= 100, result === Math.round(usedPercent))
+ */
 export function getDisplayedUsagePercentage(
   usedPercent: number,
   display: UsagePercentageDisplay

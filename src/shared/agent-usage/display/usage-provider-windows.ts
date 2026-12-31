@@ -49,6 +49,10 @@ const PROVIDER_DISPLAY_NAMES: Readonly<Record<string, string>> = {
 } satisfies Record<ProviderRateLimits['provider'], string>
 
 // A provider id from a newer host falls back to the id itself.
+/**
+ * @ensures implies(provider === 'claude', result === 'Claude')
+ * @ensures implies(provider === 'mistral-vibe', result === 'Mistral Vibe')
+ */
 export function getProviderDisplayName(provider: string): string {
   return Object.hasOwn(PROVIDER_DISPLAY_NAMES, provider)
     ? PROVIDER_DISPLAY_NAMES[provider]
@@ -87,6 +91,12 @@ export function hasWindowsOrPrepaidBalance(provider: ProviderUsageWindows): bool
 }
 
 // Shortest window first; an unknown window (0) sorts last. Stable, so ties keep the provider's order.
+/**
+ * @ensures same: (result === 0) === (a.windowMinutes === b.windowMinutes)
+ * @ensures unknownLast: implies(a.windowMinutes === 0 && b.windowMinutes !== 0, result > 0)
+ * @ensures knownFirst: implies(b.windowMinutes === 0 && a.windowMinutes !== 0, result < 0)
+ * @ensures shorterFirst: implies(a.windowMinutes !== 0 && b.windowMinutes !== 0 && a.windowMinutes < b.windowMinutes, result < 0)
+ */
 export function compareUsageWindows(a: RateLimitWindow, b: RateLimitWindow): number {
   if (a.windowMinutes === b.windowMinutes) {
     return 0

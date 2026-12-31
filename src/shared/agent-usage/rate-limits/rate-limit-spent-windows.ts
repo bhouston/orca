@@ -24,6 +24,10 @@ export function rateLimitSpentUntil(
   return spentLimitWindowsUntil([limits.session, limits.weekly, limits.monthly], coveringAt)
 }
 
+/**
+ * @ensures implies(windows.length === 0, result === undefined)
+ * @ensures unknown: implies(Number.isFinite(coveringAt), result !== null)
+ */
 export function spentLimitWindowsUntil(
   windows: readonly (RateLimitWindow | null | undefined)[],
   coveringAt: number,
@@ -50,6 +54,10 @@ export function spentLimitWindowsUntil(
 }
 
 // By reset time, or by length when either reset is unknown: an unstarted 5h can't outlast a spent week.
+/**
+ * @ensures both: implies(window.resetsAt !== null && spent.resetsAt !== null && Math.abs(window.resetsAt) <= 8640000000000000 && Math.abs(spent.resetsAt) <= 8640000000000000, result === (window.resetsAt <= spent.resetsAt))
+ * @ensures length: implies(window.resetsAt === null, result === (window.windowMinutes > 0 && window.windowMinutes <= spent.windowMinutes))
+ */
 function lapsesBy(window: RateLimitWindow, spent: RateLimitWindow): boolean {
   const at = validResetAt(window.resetsAt)
   const until = validResetAt(spent.resetsAt)
@@ -59,6 +67,10 @@ function lapsesBy(window: RateLimitWindow, spent: RateLimitWindow): boolean {
 }
 
 // Orders spent windows for naming the blocker: unknown resets last, then by length.
+/**
+ * @ensures unknownLast: implies(a.resetsAt === null && b.resetsAt !== null && Math.abs(b.resetsAt) <= 8640000000000000, result === 1)
+ * @ensures earlierFirst: implies(a.resetsAt !== null && b.resetsAt !== null && Math.abs(a.resetsAt) <= 8640000000000000 && Math.abs(b.resetsAt) <= 8640000000000000 && a.resetsAt < b.resetsAt, result === -1)
+ */
 function compareFreesAt(a: RateLimitWindow, b: RateLimitWindow): number {
   const at = validResetAt(a.resetsAt) ?? Number.POSITIVE_INFINITY
   const bt = validResetAt(b.resetsAt) ?? Number.POSITIVE_INFINITY

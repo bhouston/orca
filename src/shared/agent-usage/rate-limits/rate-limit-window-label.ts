@@ -1,4 +1,12 @@
-/** Format usage-window duration; retain 10080 minutes → wk compatibility with the original status bar. */
+/**
+ * Format usage-window duration; retain 10080 minutes → wk compatibility with the original status bar.
+ * @numeric int
+ * @ensures week: implies(windowMinutes === 10080, result === 'wk')
+ * @ensures session: implies(windowMinutes === 300, result === '5h')
+ * @ensures hour: implies(windowMinutes === 60, result === '1h')
+ * @ensures day: implies(windowMinutes === 1440, result === '1d')
+ * @ensures short: implies(windowMinutes < 60, result === `${windowMinutes}m`)
+ */
 export function formatWindowLabel(windowMinutes: number): string {
   if (windowMinutes === 10080) {
     return 'wk'

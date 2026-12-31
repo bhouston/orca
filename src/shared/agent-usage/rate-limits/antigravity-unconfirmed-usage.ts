@@ -25,6 +25,10 @@ export function antigravityAccountUnconfirmedUsage(
 
 export const UNATTRIBUTED_ACCOUNTS_UNREADABLE_SUFFIX = ':accounts-unreadable'
 
+/**
+ * @ensures implies(!limits, result === false)
+ * @ensures onlyAntigravity: implies(result, limits !== null && limits !== undefined && limits.provider === 'antigravity')
+ */
 export function isUnattributedAntigravityReading(
   limits: ProviderRateLimits | null | undefined
 ): boolean {
