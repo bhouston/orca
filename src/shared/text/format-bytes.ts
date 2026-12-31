@@ -1,5 +1,9 @@
 const BYTE_UNITS = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'] as const
 
+/**
+ * @ensures implies(!Number.isFinite(bytes) || bytes <= 0, result === '0 B')
+ * @ensures result.length >= 3 && result.endsWith('B')
+ */
 export function formatBytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) {
     return '0 B'
@@ -21,11 +25,22 @@ export function formatBytes(bytes: number): string {
   return `${rounded.toFixed(precisionFor(rounded, unitIndex))} ${BYTE_UNITS[unitIndex]}`
 }
 
+/**
+ * @ensures result === 0 || result === 1 || result === 2
+ * @ensures implies(unitIndex === 0 || value >= 100, result === 0)
+ * @ensures implies(unitIndex !== 0 && value < 10, result === 2)
+ */
 function precisionFor(value: number, unitIndex: number): number {
   return value >= 100 || unitIndex === 0 ? 0 : value >= 10 ? 1 : 2
 }
 
-/** One-decimal size, e.g. "512 B", "1.5 KB", "12.3 MB", "1.5 GB". */
+/**
+ * One-decimal size, e.g. "512 B", "1.5 KB", "12.3 MB", "1.5 GB".
+ * @numeric int
+ * @requires bytes >= 0
+ * @ensures implies(bytes < 1024, result === String(bytes) + ' B')
+ * @ensures result.endsWith('B')
+ */
 export function formatBytesOneDecimal(bytes: number): string {
   if (bytes < 1024) {
     return `${bytes} B`
@@ -38,6 +53,11 @@ export function formatBytesOneDecimal(bytes: number): string {
 /**
  * Whole KB rounded up below a megabyte, e.g. "2 KB"; one decimal from there, e.g. "1.9 MB", "1.5 GB", "5.0 TB".
  * `up` rounds every unit up so the printed value never reads below the real bytes; `down` never reads above them.
+ * @numeric int
+ * @requires bytes >= 0
+ * @ensures result.endsWith('B')
+ * @ensures implies(bytes <= 1023 * 1024, result.endsWith(' KB'))
+ * @ensures implies(bytes >= 1024 * 1024, !result.endsWith(' KB'))
  */
 export function formatFileSize(bytes: number, rounding?: 'up' | 'down'): string {
   const kilobytes = rounding === 'down' ? Math.floor(bytes / 1024) : Math.ceil(bytes / 1024)
@@ -45,6 +65,9 @@ export function formatFileSize(bytes: number, rounding?: 'up' | 'down'): string 
 }
 
 // Why: pick each unit from the printed value so 1073741823 bytes reads "1.0 GB", not "1024.0 MB".
+/**
+ * @ensures result.endsWith(' MB') || result.endsWith(' GB') || result.endsWith(' TB')
+ */
 function formatMegabytesOrLarger(bytes: number, rounding?: 'up' | 'down'): string {
   const megabytes = toTenths(bytes, 1024 ** 2, rounding)
   if (Number(megabytes) < 1024) {
@@ -54,6 +77,9 @@ function formatMegabytesOrLarger(bytes: number, rounding?: 'up' | 'down'): strin
   return Number(gigabytes) < 1024 ? `${gigabytes} GB` : `${toTenths(bytes, 1024 ** 4, rounding)} TB`
 }
 
+/**
+ * @ensures result.length >= 1
+ */
 function toTenths(bytes: number, unitBytes: number, rounding: 'up' | 'down' | undefined): string {
   if (rounding === undefined) {
     return (bytes / unitBytes).toFixed(1)

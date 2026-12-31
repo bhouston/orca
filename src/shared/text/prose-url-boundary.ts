@@ -7,7 +7,7 @@ const PROSE_URL_TERMINATOR_SOURCE = String.raw`(?![\0-\x7f])[${PROSE_URL_TERMINA
 // Escaped ،؛؟۔. Arabic titles hold these inside a url (`/wiki/الرياض،_نجد`), so like `,` they end one only when trailing.
 const ARABIC_SENTENCE_MARKS = String.raw`\u060C\u061B\u061F\u06D4`
 const TRAILING_ARABIC_MARK_SOURCE = String.raw`[${ARABIC_SENTENCE_MARKS}](?=[.,:;!?"'*_~)\]}${ARABIC_SENTENCE_MARKS}]{0,4}(?:\s|$|${PROSE_URL_TERMINATOR_SOURCE}))`
-const ARABIC_SENTENCE_MARK = new RegExp(`[${ARABIC_SENTENCE_MARKS}]`)
+const ARABIC_SENTENCE_MARK = /[\u060C\u061B\u061F\u06D4]/
 
 const NOT_PROSE_URL_TERMINATOR = `(?!${PROSE_URL_TERMINATOR_SOURCE})`
 
@@ -90,14 +90,31 @@ export function isProseUrlTerminator(char: string): boolean {
   return PROSE_URL_TERMINATOR.test(char)
 }
 
+/**
+ * @ensures result === (char.includes('\u060c') || char.includes('\u061b') || char.includes('\u061f') || char.includes('\u06d4'))
+ */
 export function isArabicSentenceMark(char: string): boolean {
   return ARABIC_SENTENCE_MARK.test(char)
 }
 
-/** Whether an odd run of backslashes before the index escapes the character there. */
+/**
+ * Whether an odd run of backslashes before the index escapes the character there.
+ * @numeric int
+ * @requires index >= 0 && index <= text.length
+ * @ensures implies(result, index >= 1 && text.charAt(index - 1) === '\\')
+ * @ensures implies(index >= 1 && text.charAt(index - 1) === '\\' && (index === 1 || text.charAt(index - 2) !== '\\'), result)
+ * @ensures implies(index >= 2 && text.charAt(index - 1) === '\\' && text.charAt(index - 2) === '\\' && (index === 2 || text.charAt(index - 3) !== '\\'), !result)
+ */
 export function isBackslashEscaped(text: string, index: number): boolean {
   let runStart = index
-  while (text[runStart - 1] === '\\') {
+  /**
+   * @invariant 0 <= runStart && runStart <= index
+   * @invariant implies(runStart < index, text.charAt(index - 1) === '\\')
+   * @invariant implies(runStart < index - 1, text.charAt(index - 2) === '\\')
+   * @invariant implies(runStart < index - 2, text.charAt(index - 3) === '\\')
+   * @decreases runStart
+   */
+  while (runStart > 0 && text[runStart - 1] === '\\') {
     runStart--
   }
   return (index - runStart) % 2 === 1

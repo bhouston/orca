@@ -4,12 +4,24 @@ const CJK_TEXT = /[\u3040-\u30FF\p{Script=Han}]/u
 const ENDS_IN_CJK = /[\u3040-\u30FF\p{Script=Han}]$/u
 const ENDS_IN_PUNCTUATION = /[\p{P}\p{S}]$/u
 // Why: CJK closers and curly quotes only; ASCII ' " ) ] keep their space so an ASCII-quoted CJK value in English text isn't stopped.
-const CLOSERS = new Set('”’」』）】》〉')
+const CLOSERS = '”’」』）】》〉'
 
 // Why: a loop, not /[…]+$/, which backtracks quadratically on a long closer run that isn't at the end.
+/**
+ * @numeric int
+ * @requires text.length > 0
+ * @ensures text.startsWith(result)
+ * @ensures implies(text.charCodeAt(text.length - 1) < 0x2000, result === text)
+ * @ensures implies(text.endsWith('」') || text.endsWith('）'), result.length < text.length)
+ */
 function withoutTrailingClosers(text: string): string {
   let end = text.length
-  while (end > 0 && CLOSERS.has(text[end - 1])) {
+  /**
+   * @invariant 0 <= end && end <= text.length
+   * @invariant implies(end < text.length, text.charCodeAt(text.length - 1) >= 0x2000)
+   * @decreases end
+   */
+  while (end > 0 && CLOSERS.includes(text[end - 1])) {
     end--
   }
   return text.slice(0, end)

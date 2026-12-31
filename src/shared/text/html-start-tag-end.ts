@@ -1,6 +1,15 @@
-/** End of a start tag: the first `>` outside a quoted value, or -1. Only a quote right after `=` opens one. */
+/**
+ * End of a start tag: the first `>` outside a quoted value, or -1. Only a quote right after `=` opens one.
+ * @numeric int
+ * @requires from >= 0
+ * @ensures result === -1 || (result >= from && result < html.length && html[result] === '>')
+ */
 export function htmlStartTagEnd(html: string, from: number): number {
   let state: 'name' | 'equals' | 'unquoted' = 'name'
+  /**
+   * @invariant index >= from
+   * @decreases html.length - index
+   */
   for (let index = from; index < html.length; index += 1) {
     const char = html[index]!
     if (char === '>') {

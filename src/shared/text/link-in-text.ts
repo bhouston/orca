@@ -3,11 +3,19 @@ import { splitAtProseUrlTerminators } from './prose-url-boundary'
 // URL removes these characters, joining an issue number to a number in the next cell or row.
 const LINK_FIELD_BREAK = /[\t\r\n]/
 
+/**
+ * @ensures !result.includes('\t') && !result.includes('\n') && !result.includes('\r')
+ * @ensures input.includes(result)
+ */
 function firstLinkField(input: string): string {
-  return input.trimStart().split(LINK_FIELD_BREAK, 1)[0].trimEnd()
+  return input.trimStart().split(LINK_FIELD_BREAK)[0].trimEnd()
 }
 
 // Empty when a later cell or line holds its own link, so URL parsing rejects the input.
+/**
+ * @ensures !result.includes('\t') && !result.includes('\n') && !result.includes('\r')
+ * @ensures input.includes(result)
+ */
 export function soleLinkField(input: string): string {
   const text = input.trim()
   const field = firstLinkField(text)

@@ -5,6 +5,9 @@ const FNV_PRIME_A = 0x0100_0193
 const FNV_OFFSET_B = 0x9e37_79b1
 const FNV_PRIME_B = 0x85eb_ca6b
 
+/**
+ * @ensures Number.isInteger(result) && 0 <= result && result <= 4294967295
+ */
 function mixCodeUnit(h: number, unit: number, prime: number): number {
   return Math.imul(h ^ unit, prime) >>> 0
 }

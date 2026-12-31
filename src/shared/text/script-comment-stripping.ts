@@ -1,12 +1,17 @@
 import { htmlStartTagEnd } from './html-start-tag-end'
 
 // Why these: after them a `/` starts a regex literal, not a division.
-const REGEX_PRECEDERS = new Set('(,=:[!&|?{};+-*%<>~^')
+const REGEX_PRECEDERS = '(,=:[!&|?{};+-*%<>~^'
 const HTML_SCRIPT_CLOSE = /<\/script(?=[\t\n\f\r />])[^>]*>?/gi
 const HTML_SCRIPT_NAME = /script[\t\n\f\r />]/iy
 const HTML_STYLE_CLOSE = /<\/style(?=[\t\n\f\r />])[^>]*>?/gi
 const HTML_STYLE_NAME = /style[\t\n\f\r />]/iy
 
+/**
+ * @numeric int
+ * @requires start >= 0 && start < text.length
+ * @ensures result > start && result <= text.length
+ */
 function skipRegexLiteral(text: string, start: number): number {
   let inClass = false
   for (let i = start + 1; i < text.length; i++) {
@@ -26,6 +31,11 @@ function skipRegexLiteral(text: string, start: number): number {
   return text.length
 }
 
+/**
+ * @numeric int
+ * @requires start >= 0 && start < text.length
+ * @ensures result > start && result <= text.length
+ */
 function skipString(text: string, start: number): number {
   const quote = text[start]
   for (let i = start + 1; i < text.length; i++) {
@@ -42,14 +52,25 @@ function skipString(text: string, start: number): number {
   return text.length
 }
 
+/**
+ * @numeric int
+ * @requires source.length < 2147483647
+ * @ensures implies(source.length <= 1, result === source)
+ */
 function stripJsComments(source: string): string {
   const kept: string[] = []
   let from = 0
   let last = ''
   let i = 0
+  /**
+   * @invariant 0 <= from && from <= i && i <= source.length
+   * @invariant kept.length <= 2 * i
+   * @invariant implies(source.length <= 1, from === 0 && kept.length === 0)
+   * @decreases source.length - i
+   */
   while (i < source.length) {
     const ch = source[i]!
-    const next = source[i + 1]
+    const next = source.charAt(i + 1)
     if (ch === '/' && (next === '/' || next === '*')) {
       kept.push(source.slice(from, i), ' ')
       const end = next === '/' ? source.indexOf('\n', i) : source.indexOf('*/', i + 2)
@@ -62,7 +83,7 @@ function stripJsComments(source: string): string {
       last = ch
       continue
     }
-    if (ch === '/' && (last === '' || REGEX_PRECEDERS.has(last))) {
+    if (ch === '/' && (last === '' || REGEX_PRECEDERS.includes(last))) {
       i = skipRegexLiteral(source, i)
       last = '/'
       continue

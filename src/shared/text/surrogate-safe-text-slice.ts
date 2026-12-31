@@ -1,6 +1,16 @@
+import { isWhitespaceCode } from './whitespace-code'
+
 // UTF-16 slice bounds can split astral characters and leave lone surrogates rendered as U+FFFD.
 
-/** Cut to `limit` UTF-16 code units without splitting a trailing surrogate pair. */
+/**
+ * Cut to `limit` UTF-16 code units without splitting a trailing surrogate pair.
+ * @numeric int
+ * @ensures value.startsWith(result)
+ * @ensures result.length <= Math.max(0, limit)
+ * @ensures implies(value.length <= limit, result === value)
+ * @ensures implies(limit > 0 && limit < value.length, result.length >= limit - 1)
+ * @ensures implies(limit > 0 && limit < value.length, !(result.length >= 1 && value.charCodeAt(result.length - 1) >= 0xd800 && value.charCodeAt(result.length - 1) <= 0xdbff && value.charCodeAt(result.length) >= 0xdc00 && value.charCodeAt(result.length) <= 0xdfff))
+ */
 export function sliceAtCodeUnitLimit(value: string, limit: number): string {
   if (limit <= 0) {
     return ''
@@ -50,7 +60,14 @@ export function sliceAtGraphemeCodeUnitLimit(value: string, limit: number): stri
   return end === 0 ? sliceAtCodeUnitLimit(value, limit) : value.slice(0, end)
 }
 
-/** Cut from `start` without stranding a leading low surrogate from a split pair. */
+/**
+ * Cut from `start` without stranding a leading low surrogate from a split pair.
+ * @numeric int
+ * @ensures value.endsWith(result)
+ * @ensures implies(start <= 0, result === value)
+ * @ensures implies(start >= 0, result.length <= Math.max(0, value.length - start))
+ * @ensures implies(start >= 0 && start < value.length, result.length >= value.length - start - 1)
+ */
 export function sliceFromCodeUnitStart(value: string, start: number): string {
   if (start <= 0) {
     return value
@@ -62,7 +79,14 @@ export function sliceFromCodeUnitStart(value: string, start: number): string {
   return value.slice(from)
 }
 
-/** Keep at most the last `limit` UTF-16 code units without splitting a leading surrogate pair. */
+/**
+ * Keep at most the last `limit` UTF-16 code units without splitting a leading surrogate pair.
+ * @numeric int
+ * @ensures value.endsWith(result)
+ * @ensures result.length <= Math.max(0, limit)
+ * @ensures implies(value.length <= limit, result === value)
+ * @ensures implies(limit > 0 && limit < value.length, result.length >= limit - 1)
+ */
 export function sliceTailAtCodeUnitLimit(value: string, limit: number): string {
   if (limit <= 0) {
     return ''
@@ -73,40 +97,70 @@ export function sliceTailAtCodeUnitLimit(value: string, limit: number): string {
   return sliceFromCodeUnitStart(value, value.length - limit)
 }
 
-/** Cut to `limit` code units, then append an ellipsis past the limit only when the text was longer. */
+/**
+ * Cut to `limit` code units, then append an ellipsis past the limit only when the text was longer.
+ * @numeric int
+ * @ensures implies(value.length <= limit, result === value)
+ * @ensures implies(value.length > limit, result.endsWith('\u2026') && value.startsWith(result.slice(0, -1)))
+ * @ensures result.length - 1 <= Math.max(0, limit)
+ */
 export function ellipsizeCodeUnits(value: string, limit: number): string {
   return value.length > limit ? `${sliceAtCodeUnitLimit(value, limit)}\u2026` : value
 }
 
+/**
+ * @ensures implies(Number.isInteger(code), result === (code >= 0xd800 && code < 0xdc00))
+ * @ensures implies(result, code >= 0xd800 && code <= 0xdbff)
+ */
 export function isHighSurrogate(code: number): boolean {
   return code >= 0xd800 && code <= 0xdbff
 }
 
+/**
+ * @ensures implies(Number.isInteger(code), result === (code >= 0xdc00 && code < 0xe000))
+ * @ensures implies(result, code >= 0xdc00 && code <= 0xdfff)
+ */
 export function isLowSurrogate(code: number): boolean {
   return code >= 0xdc00 && code <= 0xdfff
 }
 
-/** UTF-16 width of the code point at `index`: 2 for a surrogate pair, else 1. */
+/**
+ * UTF-16 width of the code point at `index`: 2 for a surrogate pair, else 1.
+ * @numeric int
+ * @requires index >= 0 && index < text.length
+ * @ensures result === 1 || (result === 2 && index + 1 < text.length)
+ */
 export function codePointWidthAt(text: string, index: number): number {
-  return isHighSurrogate(text.charCodeAt(index)) && isLowSurrogate(text.charCodeAt(index + 1))
+  return index + 1 < text.length &&
+    isHighSurrogate(text.charCodeAt(index)) &&
+    isLowSurrogate(text.charCodeAt(index + 1))
     ? 2
     : 1
 }
 
 const SHORT_CLIP_INPUT = 160
 
-/** Collapse whitespace into single spaces up to `limit + 1` code units to bound output allocation on large inputs. */
+/**
+ * Collapse whitespace into single spaces up to `limit + 1` code units to bound output allocation on large inputs.
+ * @numeric int
+ * @requires limit < 9007199254740991
+ * @ensures implies(value.length > 160, result.length <= Math.max(0, limit) + 1)
+ */
 export function collapsedPrefix(value: string, limit: number): string {
   if (value.length <= SHORT_CLIP_INPUT) {
     return value.replace(/\s+/g, ' ').trim()
   }
   let collapsed = ''
   let pendingSpace = false
-  const whitespace = /\s+/y
+  /**
+   * @invariant 0 <= index && index <= value.length
+   * @invariant collapsed.length <= Math.max(0, limit)
+   * @invariant collapsed.length + (pendingSpace ? 1 : 0) <= index
+   * @decreases value.length - index
+   */
   for (let index = 0; index < value.length;) {
-    whitespace.lastIndex = index
-    if (whitespace.test(value)) {
-      index = whitespace.lastIndex
+    if (isWhitespaceCode(value.charCodeAt(index))) {
+      index++
       pendingSpace = collapsed.length > 0
       continue
     }
@@ -126,7 +180,11 @@ export function collapsedPrefix(value: string, limit: number): string {
 }
 
 /** At most `limit` code units, cut at the last word break with "…" when it doesn't fit; a single
- *  word longer than the limit is cut inside it. Whitespace is folded so it reads as one line. */
+ *  word longer than the limit is cut inside it. Whitespace is folded so it reads as one line.
+ * @numeric int
+ * @requires 1 <= limit && limit < 9007199254740991
+ * @ensures result.length <= limit
+ */
 export function clipAtWord(value: string, limit: number): string {
   const line = collapsedPrefix(value, limit)
   if (line.length <= limit) {
@@ -135,8 +193,8 @@ export function clipAtWord(value: string, limit: number): string {
   const room = sliceAtCodeUnitLimit(line, Math.max(limit - 1, 0))
   // The room ends on a word when a space follows it; else at its last break past half the room, as an
   // earlier one would leave too little.
-  const lastSpace = line[room.length] === ' ' ? room.length : room.lastIndexOf(' ')
+  const lastSpace = line.charAt(room.length) === ' ' ? room.length : room.lastIndexOf(' ')
   const cut = lastSpace > room.length / 2 ? room.slice(0, lastSpace) : room
   // Escaped: the orcad server bundle must stay ASCII.
-  return `${cut.trimEnd().replace(/[\s,;:\u2013\u2014-]+$/u, '')}\u2026`
+  return `${cut.trimEnd().replace(/[\s,;:\u2013\u2014-]+$/, '')}\u2026`
 }

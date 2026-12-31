@@ -122,12 +122,20 @@ function hiddenKind(
   return ALWAYS_HIDDEN.find(([pattern]) => pattern.test(character))?.[1] ?? null
 }
 
+/**
+ * @numeric int
+ * @requires index >= 0 && index <= text.length
+ * @ensures (index === 0) === (result === undefined)
+ * @ensures result === undefined || (result.length >= 1 && result.length <= 2 && text.endsWith(result, index))
+ */
 function characterBefore(text: string, index: number): string | undefined {
   if (index === 0) {
     return undefined
   }
   const pair =
-    isLowSurrogate(text.charCodeAt(index - 1)) && isHighSurrogate(text.charCodeAt(index - 2))
+    index >= 2 &&
+    isLowSurrogate(text.charCodeAt(index - 1)) &&
+    isHighSurrogate(text.charCodeAt(index - 2))
   return text.slice(pair ? index - 2 : index - 1, index)
 }
 

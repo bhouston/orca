@@ -1,4 +1,7 @@
-/** FNV-1a over English copy: a catalog key suffix desktop and phone derive alike, without a crypto API. */
+/**
+ * FNV-1a over English copy: a catalog key suffix desktop and phone derive alike, without a crypto API.
+ * @ensures result.length === 8
+ */
 export function englishTextHash(english: string): string {
   let hash = 0x811c9dc5
   for (let index = 0; index < english.length; index += 1) {

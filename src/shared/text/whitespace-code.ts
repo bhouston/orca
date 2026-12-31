@@ -1,4 +1,9 @@
-/** Whether a UTF-16 code unit is ECMAScript `\s` whitespace, the set `String.prototype.trim` strips. */
+/**
+ * Whether a UTF-16 code unit is ECMAScript `\s` whitespace, the set `String.prototype.trim` strips.
+ * @ensures ascii: implies(code < 0xa0, result === (code === 0x20 || (code >= 0x09 && code <= 0x0d)))
+ * @ensures unicode: implies(result, code <= 0xfeff)
+ * @ensures nonBreaking: implies(code === 0xa0 || code === 0xfeff || code === 0x2028 || code === 0x2029, result)
+ */
 export function isWhitespaceCode(code: number): boolean {
   return (
     code === 0x20 ||

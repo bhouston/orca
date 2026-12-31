@@ -1,4 +1,7 @@
-/** Escape literal text for RegExp construction. */
+/**
+ * Escape literal text for RegExp construction.
+ * @ensures implies(!/[.*+?^${}()|[\]\\]/.test(str), result === str)
+ */
 export function escapeRegex(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
