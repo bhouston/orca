@@ -37,10 +37,10 @@ const checks = [
     { numRuns: 5000 }
   ),
   findCounterexample(
-    (integer) => ({ value: [NaN, Infinity, -Infinity, null, undefined, '', '5', integer(-1000, 1000) / 10][integer(0, 7)] }),
+    (integer) => ({ value: [NaN, Infinity, -Infinity, null, undefined, '', '5', Symbol(), integer(-1000, 1000) / 10][integer(0, 8)] }),
     ({ value }) => {
       const result = parseUsageNumber(value)
-      return (typeof value === 'number' && Number.isFinite(value) ? result === value : true) && (typeof value === 'number' && !Number.isFinite(value) ? result === null : true) && (value === '' ? result === null : true)
+      return (typeof value === 'number' && Number.isFinite(value) ? result === value : true) && (typeof value === 'number' && !Number.isFinite(value) ? result === null : true) && (value === '' ? result === null : true) && (typeof value !== 'number' && typeof value !== 'string' ? result === null : true)
     },
     { numRuns: 5000 }
   )
