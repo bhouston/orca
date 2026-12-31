@@ -8,6 +8,10 @@ export function normalizeUsagePercentageDisplay(value: unknown): UsagePercentage
 }
 
 // Share clamp/round for bar and label; finite raw and pre-clamped inputs then display identically (#7574).
+/**
+ * @ensures result >= 0 && result <= 100
+ * @ensures usedPercent !== usedPercent ? result === 0 : true
+ */
 export function clampUsedPercent(usedPercent: number): number {
   if (!Number.isFinite(usedPercent)) {
     return 0
